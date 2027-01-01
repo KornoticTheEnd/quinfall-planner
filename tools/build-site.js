@@ -16,7 +16,7 @@ fs.writeFileSync(path.join(out, 'version.txt'), version);
 const html = bare;
 for (const m of html.matchAll(/src="(data\/[^"]+)"/g)) require(path.join(root, m[1]));
 const data = JSON.stringify(window.QUINFALL_DATA);
-const files = { 'data.js': `window.QUINFALL_DATA=${data};`, 'app.js': read('engine.js') + '\n' + read('app.js'), 'style.css': read('style.css') };
+const files = { 'data.js': `window.QUINFALL_DATA=${data};`, 'app.js': read('engine.js') + '\n' + read('optimize.js') + '\n' + read('app.js'), 'style.css': read('style.css') };
 for (const [name, text] of Object.entries(files)) {
   fs.writeFileSync(path.join(out, name), text);
   if (name !== 'data.js') execFileSync('npx', ['--yes', 'esbuild@0.28.2', path.join(out, name), '--minify', '--allow-overwrite', '--log-level=warning', '--outfile=' + path.join(out, name)], { stdio: 'inherit', shell: process.platform === 'win32' });

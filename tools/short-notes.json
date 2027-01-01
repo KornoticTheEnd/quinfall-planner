@@ -155,7 +155,8 @@
   "Skill damage leaves out the enemy's defense, critical hits and Skill Stones, so it is not the number you will see in a fight.",
   "Buffs from skills and passives are not added to your stats. Use Manual bonuses for those.",
   "How several foods add up is not confirmed.",
-  "Armor Weight is known for only some pieces. It does not change your armor type, because only the heaviest piece decides that."
+  "Armor Weight is known for only some pieces. It does not change your armor type, because only the heaviest piece decides that.",
+  "The Optimizer rests on a few guesses, such as how much defense is worth. They are listed at the bottom of its page."
  ],
  "termTexts": {
   "hp-regeneration": "Restores HP over time. You start with 10. Gear, Power Stones and sets add to it, and each CON point adds 0.0025% of your maximum HP.",

@@ -265,7 +265,8 @@
     return h('div', { class: 'build' }, statPanel(r),
       h('div', { class: 'col' }, win('Equipment', [
         h('div', { class: 'dollbar' }, tip(h('button', { class: 'serif armorbtn' }, r.armorType ? cap(r.armorType) : 'Armor type'), () => armorTip(r.armorType)),
-          Object.keys(c.gear).length > 0 ? h('button', { class: 'serif', onclick: () => { ui.undo = c.gear; change(b => { b.gear = {}; }); } }, 'Clear') : ui.undo && h('button', { class: 'serif', onclick: () => { const g = ui.undo; ui.undo = null; change(b => { b.gear = g; }); } }, 'Undo clear')),
+          Object.keys(c.gear).length > 0 ? h('button', { class: 'serif', onclick: () => { ui.undo = c.gear; change(b => { b.gear = {}; }); } }, 'Clear') : ui.undo && h('button', { class: 'serif', onclick: () => { const g = ui.undo; ui.undo = null; change(b => { b.gear = g; }); } }, 'Undo clear'),
+          h('button', { class: 'serif', onclick: () => { ui.opt = null; go('optimize'); } }, 'Optimize')),
         h('div', { class: 'doll' }, h('div', { class: 'octagon', 'aria-hidden': 'true' }), D.slots.filter(x => DOLL[x.id]).map(x => slotView(x, r))),
         D.slots.some(x => !DOLL[x.id]) && h('div', { class: 'loose' }, D.slots.filter(x => !DOLL[x.id]).map(x => slotView(x, r))),
         h('div', { class: 'foot' }, foot('Physical', 'physical-ap', 'physical-dp'), foot('Magic', 'magic-ap', 'magic-dp'), h('div', { class: 'center' }, h('div', { class: 'serif muted' }, 'Grade'), h('strong', { class: 'big serif' }, val('grade'))))]),
@@ -438,7 +439,7 @@
     return h('div', { class: 'start' },
       win('Start Here', [h('p', {}, 'This planner lets you try gear, skills and sets before you spend anything in the game. All numbers are for level 100 characters, so a new character will see smaller ones.'),
         h('ol', { class: 'steps' }, G.steps.map(t => h('li', {}, t))),
-        h('div', { class: 'filters' }, h('button', { class: 'primary', onclick: () => go('build') }, 'Plan gear'), h('button', { onclick: () => go('skills') }, 'Look at skills'), h('button', { onclick: () => go('sets') }, 'Compare sets'))]),
+        h('div', { class: 'filters' }, h('button', { class: 'primary', onclick: () => go('optimize') }, 'Get a suggested setup'), h('button', { onclick: () => go('build') }, 'Plan gear'), h('button', { onclick: () => go('skills') }, 'Look at skills'), h('button', { onclick: () => go('sets') }, 'Compare sets'))]),
       win('Choosing a weapon', [h('p', { class: 'muted' }, 'Every weapon has two subclasses, and you use one of them at a time. Select a weapon to read its skills.'),
         h('div', { class: 'wgrid' }, D.weapons.map(w => h('div', { class: 'frame wcard' }, h('button', { class: 'bare wn', onclick: () => jump(w.id) }, icon(w), h('span', {}, h('span', { class: 'serif gold' }, w.name), h('br'), h('span', { class: 'small muted' }, `${cap(w.scaling)}, starts at ${crit[w.id]}% critical damage`))),
           (w.subclasses || []).map(x => h('p', {}, h('b', {}, x.name + ': '), G.subclasses[x.name]))))) ]),
@@ -494,7 +495,75 @@
         'The early Grade and level of gear on the new server are unknown. All strength numbers use level 100 weapons.',
         'Skills that lower a monster\'s defense may help only the player who used them, according to one player report of 4 Dec 2026.'].map(t => h('li', {}, t, ' ', h('span', { class: 'small muted' }, '(' + checked + ')'))))));
   }
-  const TABS = { start: ['Start Here', startView], early: ['Early Gains', earlyView], build: ['Build', buildView], skills: ['Skills', skillsView], sets: ['Sets', setsView], workers: ['Workers', workersView], data: ['Data', dataView] };
+  /* ---------- optimizer tab ---------- */
+  const O = window.QuinfallOptimizer;
+  const GOAL = {
+    damage: ['PvE damage', 'Kill monsters as fast as possible.', 'damage'],
+    balanced: ['Balanced', 'Good damage and hard to kill. A safe choice for playing alone.', 'overall'],
+    tank: ['Tankiness', 'Survive as long as possible.', 'toughness'],
+    healing: ['Healing', 'Heal more with the healing this weapon has.', 'healing']
+  };
+  const HEAL = {
+    mana: ['healing', 'Hierophant healing and shields grow with maximum Mana, not with Magic AP. So this setup collects Mana and Healing Multiplier. It is for the Hierophant side only, whose skills deal no damage.'],
+    shield: ['shield size', 'War Hammer does not heal. It protects itself with shields, and most of them grow with maximum HP, so this setup collects HP.'],
+    regen: ['HP Regeneration', 'We know of no healing skill for this weapon, so this setup collects HP Regeneration instead.'],
+    steal: ['damage and healing', 'This weapon heals you for a share of the damage it deals. More damage is more healing, so this is the PvE damage setup.']
+  };
+  function optimizeView() {
+    const c = store.current, own = E.mainWeapon(D, c), mine = own && D.weaponsById.has(own) ? own : null;
+    const f = ui.opt = ui.opt || { weapon: mine || D.weapons[0].id, goal: 'damage', gear: mine ? 'keep' : 'new', grade: 240, plus: 0, tier: 't1' };
+    if (f.gear === 'keep' && !mine) f.gear = 'new';
+    if (f.gear === 'keep') f.weapon = mine;
+    const keep = f.gear === 'keep' ? c : null, set = (k, v) => { f[k] = v; render(); }, magic = D.weaponsById.get(f.weapon).scaling === 'magic';
+    const opts = { weapon: f.weapon, goal: f.goal, grade: f.grade, plus: f.plus, tier: f.tier, keep }, r = O.optimize(E, D, opts), heal = HEAL[r.heal];
+    const unit = f.goal === 'healing' ? heal[0] : GOAL[f.goal][2], after = E.compute(D, r.build).totals, before = keep && E.compute(D, c).totals;
+    const better = keep ? (r.value / O.rate(E, D, c, opts) - 1) * 100 : 0;
+    const gain = g => h('span', { class: 'gain' + (g < .5 ? ' muted' : '') }, g < .5 ? 'extra' : `+${fmtNum(g < 10 ? Math.round(g * 10) / 10 : Math.round(g))}% ${unit}`);
+    const row = (left, sub, g) => h('div', { class: 'orow' }, h('div', { class: 'grow' }, h('div', { class: 'serif' }, left), sub && h('div', { class: 'small muted' }, sub)), gain(g));
+    const listStats = o => Object.entries(o).map(([k, v]) => `${statDef(k).name.replace(/ %$/, '')} ${fmt(k, v, true)}`).join(', ');
+    const armorSub = { heavy: 'Wear Heavy pieces in all four armor slots.', light: 'Wear Light pieces in all four armor slots.', robe: 'Wear Robe pieces in all four armor slots.' }[r.armorType];
+    const mixed = r.outfit && new Set(r.outfit).size > 1, slotNames = ['Helmet', 'Armor', 'Gauntlet', 'Boots'];
+    const steps = [
+      win('1. Attributes', [r.attrs.map(a => row(`${a.attribute.name}: ${a.points} points`, a.gain < .5 ? 'Left over. Adds little to this goal, so it goes where it still helps you.' : listStats(Object.fromEntries(Object.entries(a.attribute.perPoint).filter(([k]) => /^[a-z]+(-[a-z]+)?-percent$/.test(k) && !/regeneration/.test(k)).map(([k, v]) => [k, v * a.points]))), a.gain)), h('p', { class: 'small muted' }, 'You have 200 points at level 100. Steps of 10 are compared.')]),
+      win('2. Sets', [r.sets.map(x => tip(row(`${x.set.name}: ${x.count} pieces`, (x.set.bonuses || []).filter(b => b.pieces <= x.count).map(b => listStats(b.stats)).join(', '), x.gain), () => [h('div', { class: 'setname' }, x.set.name + ' Set'), bonusRows(x.set, x.count)])), h('p', { class: 'small muted' }, 'A Talisman puts a piece into a set. It does not matter which pieces you use.')]),
+      win('3. Power Stones', [r.stones.map(x => row(`${x.count} \u00d7 ${stoneShort(x.stone)} ${x.stone.tier}`, listStats(x.stone.stats) + ' each, before the + level of the item' + (x.stone.status === 'unverified' ? ' (calculated from another tier)' : ''), x.gain)), h('p', { class: 'small muted' }, 'Every piece holds 3.' + (r.stones.length > 1 ? ' Open the result in Build to see which stone goes where.' : ''))]),
+      win('4. Power Cards', [r.cards.map(x => row(x.card.name, listStats(x.card.stats), x.gain)), h('p', { class: 'small muted' }, 'These are the best ones we have seen. Use a lower tier of the same card until you find them.')]),
+      win('5. Armor type', [h('div', { class: 'orow' }, h('div', { class: 'grow' }, h('div', { class: 'serif' }, r.armorType ? cap(r.armorType) : 'None'), h('div', { class: 'small muted' }, keep ? 'From the armor you wear now. Choose "New level 100 gear" to compare armor types.' : mixed ? r.outfit.map((t, i) => `${slotNames[i]}: ${cap(t)}`).join(', ') : armorSub))),
+        r.rival && h('p', { class: 'small muted' }, `${cap(r.rival.type)} is next best, with ${r.rival.less < .5 ? 'almost the same' : fmtNum(Math.round(r.rival.less)) + '% less'} ${unit}.`)])];
+    const SHOW = ['hp', 'mp', magic ? 'magic-ap' : 'physical-ap', 'physical-dp', 'magic-dp', 'critical-hit-chance', 'critical-damage-multiplier', 'healing-multiplier', 'hp-regeneration'], floor = (t, k) => Math.floor((t[k] || { value: 0 }).value);
+    /* Defense is the one guess that could change a tank setup, so show what other guesses would give. */
+    const describe = x => [x.attrs.map(a => `${a.attribute.name} ${a.points}`).join(', '), x.sets.filter(s => s.gain >= .5).map(s => `${s.set.name} ${s.count}`).join(', '), x.stones.map(s => `${s.count} ${stoneShort(s.stone)}`).join(', ')].join('. ');
+    const other = ['tank', 'balanced'].includes(f.goal) ? [[0, 'If defense did nothing'], [1, 'If defense were worth as much as HP']].map(([d, t]) => { const x = O.optimize(E, D, Object.assign({}, opts, { defense: d })); return describe(x) === describe(r) ? `${t}: the same setup.` : `${t}: ${describe(x)}.`; }) : [];
+    const unsure = [
+      ['damage', 'balanced'].includes(f.goal) || f.goal === 'healing' && r.heal === 'steal' ? 'A critical hit is counted as your normal hit times Critical Damage Multiplier. We have not tested this in a fight.' : null,
+      ['tank', 'balanced'].includes(f.goal) ? 'How much defense (DP) lowers damage is unknown. Here 1% more defense counts half as much as 1% more HP.' : null,
+      ...other,
+      f.goal === 'tank' ? 'Critical Defense Chance and Evasion are not counted, because nobody knows what they do exactly. Sovereign\'s Legacy may be better than shown.' : null,
+      f.goal === 'healing' && r.heal === 'mana' ? 'We take it that Healing Multiplier raises all of these heals. The game does not say how they combine.' : null,
+      f.goal === 'damage' ? 'Your skills are not part of this, and some work better with more critical chance or HP.' : null,
+      'Two cards of the same kind have not been tested, so two different ones are suggested.',
+      'Evasion stones have no known value, so they are never suggested. Food is not suggested either, because we don\'t know how it stacks.'].filter(Boolean);
+    const healers = ((RAW.early || {}).heal || []).filter(([id]) => (D.skillsById.get(id) || {}).weapon === f.weapon);
+    const use = () => { const b = E.cleanBuild(r.build); if (!keep) { b.name = `${D.weaponsById.get(f.weapon).name}, ${GOAL[f.goal][0]}`; if (mine === f.weapon) b.skills = JSON.parse(JSON.stringify(c.skills)); } else b.name = (c.name.replace(/ \(optimized\)$/, '') + ' (optimized)').slice(0, 80); swap(b); toast('Opened in Build. Your earlier build is under Builds.'); };
+    return h('div', { class: 'start' },
+      win('Build optimizer', [h('p', {}, 'Pick a weapon and what you want to be good at. The planner then compares the attributes, sets, Power Stones, cards and armor types it knows, and shows the strongest mix.'),
+        mine && h('div', { class: 'seg', role: 'group', 'aria-label': 'Gear to use' }, [['keep', 'My gear from the Build tab'], ['new', 'New level 100 gear']].map(([k, t]) => h('button', { 'aria-pressed': String(f.gear === k), onclick: () => set('gear', k) }, t))),
+        h('div', { class: 'fields' }, keep ? h('p', { class: 'muted' }, `Keeps your items, their Grade and + level. Weapon: ${D.weaponsById.get(f.weapon).name}.`) : [h('label', {}, 'Weapon', select('Weapon', D.weapons.map(w => [w.id, w.name]), f.weapon, v => set('weapon', v))),
+            numField('Gear Grade', f.grade, v => set('grade', Math.min(E.MAX_GRADE, Math.max(E.MIN_GRADE, Math.floor(v)))), { min: E.MIN_GRADE, max: E.MAX_GRADE }),
+            h('label', {}, 'Enhancement', select('Enhancement', [[0, '+0'], ...Object.keys(D.plus).map(Number).sort((a, b) => a - b).map(p => [p, '+' + p])], f.plus, v => set('plus', +v)))],
+          h('label', {}, 'Power Stones', select('Power Stones', [['t1', 'Tier 1'], ['t2', 'Tier 2'], ['t3', 'Tier 3']], f.tier, v => set('tier', v)))),
+        h('div', { class: 'goals', role: 'group', 'aria-label': 'Goal' }, Object.entries(GOAL).map(([k, [n, t]]) => h('button', { 'aria-pressed': String(f.goal === k), onclick: () => set('goal', k) }, h('span', { class: 'serif' }, n), h('span', { class: 'small muted' }, t))))]),
+      f.goal === 'healing' && win('How this weapon heals', [h('p', {}, heal[1]), healers.length > 0 && h('div', { class: 'scroll' }, h('table', { class: 'etable' }, h('tbody', {}, healers.map(([id, t]) => { const s = D.skillsById.get(id); return h('tr', {}, h('td', {}, tip(h('button', { class: 'bare wn', onclick: () => jump(s.weapon, s.id) }, icon(s), h('span', { class: 'link' }, s.name)), () => skillTip(s), true)), h('td', {}, t)); }))))]),
+      win('Suggested setup', [
+        keep && h('p', {}, better < .5 ? 'Your build is already as good as the optimizer can make it for this goal.' : h('span', {}, 'Compared with your build now: ', h('strong', { class: 'up' }, `+${fmtNum(Math.round(better))}% ${unit}`))),
+        h('p', { class: 'small muted' }, 'The green number is how much each part adds to your goal, so start with the biggest ones. "Extra" means it only helps in other ways.'),
+        h('div', { class: 'ogrid' }, steps),
+        h('button', { class: 'primary', onclick: use }, 'Open this setup in Build')]),
+      win('Your stats with it', [before && floor(after, 'hp') < floor(before, 'hp') * .9 && h('p', { class: 'small muted' }, 'This setup gives up HP for the goal. Choose Balanced if you die too often.'), h('div', { class: 'ostats' }, SHOW.map(k => tip(h('div', { class: 'orow' }, h('span', { class: 'grow' }, statDef(k).name), before && floor(before, k) !== floor(after, k) && h('span', { class: 'small muted' }, fmt(k, floor(before, k)) + ' to'), h('strong', {}, fmt(k, floor(after, k)))), () => statTip(k))))]),
+      win('What we had to guess', h('ul', { class: 'plain buglist' }, unsure.map(t => h('li', {}, t, ' ', h('span', { class: 'small muted' }, `(checked ${day(D.meta.updated)})`))))));
+  }
+
+  const TABS = { start: ['Start Here', startView], early: ['Early Gains', earlyView], build: ['Build', buildView], optimize: ['Optimizer', optimizeView], skills: ['Skills', skillsView], sets: ['Sets', setsView], workers: ['Workers', workersView], data: ['Data', dataView] };
   function go(t) { ui.tab = t; render(); scrollTo(0, 0); }
   function codeDialog() {
     const area = h('textarea', { 'aria-label': 'Build code' }); area.value = E.encode(store.current);
