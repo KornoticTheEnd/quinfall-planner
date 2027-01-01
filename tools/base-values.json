@@ -1,0 +1,9 @@
+[
+ {
+  "level": 100,
+  "label": "Character base (estimate)",
+  "status": "unverified",
+  "note": "Base HP, MP and crit chance are estimates from one level 100 character. The part of HP and MP regeneration that comes from max HP and MP is not known, so those two read low.",
+  "stats": { "hp": 1190, "mp": 1700, "critical-hit-chance": 7, "attack-speed": 100, "casting-speed": 100, "run-speed": 100, "healing-multiplier": 100 }
+ }
+]

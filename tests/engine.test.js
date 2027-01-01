@@ -1,0 +1,36 @@
+const test = require('node:test'), assert = require('node:assert');
+const E = require('../engine.js');
+const stat = (id, o) => Object.assign({ id, name: id, unit: 'flat' }, o), pct = id => stat(id + '-percent', { unit: 'percent', helper: true });
+const D = E.prepare({
+  stats: { stats: [stat('ap'), pct('ap'), stat('hp'), pct('hp'), stat('critical-hit-chance', { unit: 'percent', cap: 20 }), stat('critical-damage-multiplier', { unit: 'percent' })],
+    attributes: [{ id: 'str', name: 'STR', perPoint: { 'ap-percent': 0.25 } }], base: [{ level: 100, stats: { hp: null } }],
+    weaponBaseCritMultiplier: { values: { bow: 128 } }, armorTypeBonuses: { values: { light: { 'ap-percent': 15, 'critical-damage-multiplier': 10 }, robe: { 'ap-percent': -20 } } }, enhancement: { bonusMultiplier: { 5: 1.5 } } },
+  slots: [{ id: 'weapon', name: 'Weapon', accepts: ['weapon'] }, { id: 'off-hand', name: 'Shield', accepts: ['shield'], sockets: false }, { id: 'helmet', name: 'Helmet', accepts: ['helmet'] }, { id: 'boots', name: 'Boots', accepts: ['boots'] }, { id: 'ring-1', name: 'Ring 1', accepts: ['ring'] }, { id: 'ring-2', name: 'Ring 2', accepts: ['ring'] }],
+  weapons: [{ id: 'bow', name: 'Bow' }, { id: 'sword-shield', name: 'Sword' }],
+  items: [{ id: 'bow1', name: 'Bow', type: 'weapon', weapon: 'bow', grade: 200, stats: { ap: 400 }, perGrade: { ap: 1 } }, { id: 'shield', name: 'Shield', type: 'shield', weapon: 'sword-shield', grade: 200, stats: { hp: 50 }, perGrade: { hp: 1 } },
+    { id: 'hood', name: 'Hood', type: 'helmet', armorType: 'robe', stats: { hp: 10 } }, { id: 'boots', name: 'Boots', type: 'boots', armorType: 'light', stats: { hp: 10 } }, { id: 'ring', name: 'Ring', type: 'ring', stats: { 'critical-hit-chance': 12 } }],
+  sets: [{ id: 'x', name: 'X', bonuses: [{ pieces: 2, text: 'AP', stats: { 'ap-percent': 10 } }, { pieces: 3, text: 'proc', condition: 'on hit' }] }],
+  stones: [{ id: 'st', name: 'AP stone', tier: 'T1', stats: { ap: 10 } }],
+  skills: [1, 2].map(n => ({ id: 's' + n, name: 'S' + n, weapon: 'bow', subclass: 'A', slot: n, ranks: {} })).concat({ id: 'z1', name: 'Z', weapon: 'bow', subclass: 'B', slot: 1, ranks: {} })
+});
+const run = o => E.compute(D, E.cleanBuild(Object.assign(E.emptyBuild(), o))), val = (o, s) => run(o).totals[s].value;
+const g = (item, o) => Object.assign({ item }, o);
+test('bonuses add together, then armor type multiplies', () => {
+  const b = { gear: { weapon: g('bow1', { set: 'x' }), helmet: g('hood', { set: 'x' }), boots: g('boots') }, attrs: { str: 100 } };
+  assert.equal(val(b, 'ap'), 400 * (1 + 0.25 + 0.10) * 1.15); // heaviest piece is light
+});
+test('grade and + level', () => { assert.equal(val({ gear: { weapon: g('bow1', { grade: 300 }) } }, 'ap'), 500); assert.equal(val({ gear: { weapon: g('bow1', { grade: 300, plus: 5 }) } }, 'ap'), 1250); });
+test('stones gain a third of the + bonus', () => assert.equal(val({ gear: { weapon: g('bow1', { plus: 5, stones: ['st'] }) } }, 'ap'), 1000 + 15));
+test('weapon base crit damage and armor type add', () => assert.equal(val({ gear: { weapon: g('bow1'), boots: g('boots') } }, 'critical-damage-multiplier'), 138));
+test('shield without sword is ignored', () => assert.equal(val({ gear: { weapon: g('bow1'), 'off-hand': g('shield') } }, 'hp'), 0));
+test('caps keep the raw value', () => { const t = run({ gear: { 'ring-1': g('ring'), 'ring-2': g('ring') } }).totals['critical-hit-chance']; assert.deepEqual([t.value, t.raw], [20, 24]); });
+test('unknown + level is reported and wrong slot ignored', () => { assert.ok(run({ gear: { weapon: g('bow1', { plus: 9 }) } }).warnings.some(w => w.includes('+9'))); assert.equal(val({ gear: { helmet: g('bow1') } }, 'ap'), 0); });
+test('skill order and subclass lock', () => { const b = E.cleanBuild({ skills: { s2: { rank: 3 } } }); assert.equal(E.missingPrevious(D, b, D.skillsById.get('s2')).id, 's1'); assert.equal(E.otherSubclass(D, b, D.skillsById.get('z1')), 'A'); });
+test('codes round trip, bad codes fail', () => { const b = E.cleanBuild({ name: 'Tööl 1', gear: { weapon: g('bow1', { plus: 5, grade: 290, set: 'x', stones: [null, 'st'] }) } }); assert.deepEqual(E.decode(E.encode(b)), b); assert.throws(() => E.decode('nope')); assert.throws(() => E.decode('QF1.abc')); });
+test('ranks between 1 and 25 follow the gain per point', () => {
+  const r = E.atRank({ ranks: {}, template: 'Take [[20|0.2]]% less', rank0: { cooldown: 90 }, scaling: { cooldownPerPoint: -1 } }, 11); assert.equal(r.tooltip, 'Take 22.2% less'); assert.equal(r.cooldown, 79);
+});
+test('shields hold stones and a set, Grade decides rarity', () => {
+  const shield = D.itemsById.get('shield'); assert.ok(E.takes({ id: 'off-hand' }, shield)); assert.ok(!E.takes({ id: 'off-hand' }, { type: 'ammo' }));
+  assert.equal(E.rarityOf({ perGrade: {}, reqLevel: 100, grade: 240 }, { grade: 288 }), 'legendary'); assert.equal(E.rarityOf({ perGrade: {}, reqLevel: 100, grade: 300 }, { grade: 287 }), 'rare');
+});

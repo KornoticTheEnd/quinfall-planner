@@ -1,0 +1,15 @@
+{
+ "skills": {},
+ "stats": {
+  "accuracy": "Several players report that Accuracy does nothing (May to August 2026). Not confirmed.",
+  "evasion": "Several players report that Evasion does nothing (May to August 2026). Not confirmed.",
+  "physical-dp": "A player reports that doubling Defense from 4,000 to 8,000 lowers damage taken only slightly (2026-12-06). Not confirmed.",
+  "magic-dp": "A player reports that doubling Defense from 4,000 to 8,000 lowers damage taken only slightly (2026-12-06). Not confirmed."
+ },
+ "notes": [
+  "Enhancement levels +11 to +15 exist, but their current values are not known, so the planner stops at +10."
+ ],
+ "dropConflicts": [
+  "war-hammer-iron-will"
+ ]
+}

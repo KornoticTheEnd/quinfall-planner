@@ -1,0 +1,173 @@
+{
+ "skills": {
+  "dual-dagger-venom-burst": [
+   [
+    "analysis",
+    "Unclear if ranks also raise the 110% per stack. The planner raises only the 135% hit."
+   ]
+  ],
+  "two-handed-sword-final-verdict": [
+   [
+    "analysis",
+    "Unclear if ranks also raise the 120% outer hit. The planner raises only the centre hit."
+   ]
+  ],
+  "bow-skyshot": [
+   [
+    "analysis",
+    "Unclear if ranks raise one shot or both. The planner raises both."
+   ]
+  ]
+ },
+ "sets": {
+  "tempest-bound": [
+   [
+    "analysis",
+    "Bonuses come from patch notes. They have not been seen in game."
+   ]
+  ]
+ },
+ "plain": {
+  "attack-speed": "How fast your attacks are. 100% is normal.",
+  "casting-speed": "How fast you cast. 100% is normal.",
+  "run-speed": "How fast you move. 100% is normal.",
+  "healing-multiplier": "Changes the size of healing. 100% is normal. The armor type can raise or lower it.",
+  "extra-damage-to-mob": "More damage against normal creatures.",
+  "extra-defence-to-mob": "Less damage taken from normal creatures.",
+  "extra-damage-to-boss": "More damage against bosses.",
+  "extra-defence-to-boss": "Less damage taken from bosses.",
+  "extra-damage-to-pvp": "More damage against other players.",
+  "extra-defence-to-pvp": "Less damage taken from other players.",
+  "inventory-weight": "How much you can carry.",
+  "grade": "The Grades of all your gear added up, without the bag. Higher Grade gear of the same type has higher base stats."
+ },
+ "statProblems": {
+  "hp-regeneration": [
+   [
+    "analysis",
+    "The planner shows too little. The part that comes from maximum HP was never published."
+   ]
+  ],
+  "mp-regeneration": [
+   [
+    "analysis",
+    "The planner shows too little. The part that comes from maximum MP was never published."
+   ]
+  ],
+  "hp": [
+   [
+    "analysis",
+    "The character's own base HP is an estimate from one level 100 character."
+   ]
+  ],
+  "mp": [
+   [
+    "analysis",
+    "The character's own base MP is an estimate from one level 100 character."
+   ]
+  ],
+  "critical-hit-chance": [
+   [
+    "analysis",
+    "The 7% you start with is an estimate from one level 100 character."
+   ]
+  ]
+ },
+ "subclasses": {
+  "Iron-Warden": "Tank. Keeps monsters on you and gains defense as your health drops.",
+  "Vanguard": "Front-line fighter. Every 5 hits prepares a block that stuns the attacker.",
+  "Hellknight": "Sturdy fighter. Gains defense by hitting, and damage as your health drops.",
+  "Duelist": "Mixes skills and basic attacks. Skills store charges that basic attacks turn into shields.",
+  "Lance Master": "Basic attacks shorten your skill cooldowns.",
+  "Legionnaire": "More damage while above 60% health, less damage taken while below it.",
+  "Berserker": "The lower your health, the more damage you deal.",
+  "Savage": "Keeps itself alive with Life Steal that grows as you hit.",
+  "Viper": "Stacks poison on enemies.",
+  "Bloodshade": "Stacks bleeding on enemies.",
+  "Demolisher": "Every hit lowers the enemy's defense, up to 25%.",
+  "Brawler": "Every few hits set off a strike based on the target's maximum HP and shield you.",
+  "Sharpshooter": "Gains critical chance with each hit, up to 25%.",
+  "Archer": "Every hit adds True Damage worth 20% of your attack.",
+  "Hunter": "Gains Life Steal with each hit, up to 18%.",
+  "Marksman": "After 8 basic attacks your next skill has no cooldown.",
+  "Elementalist": "Switches between fire, ice, lightning, wind and earth forms to change what skills do.",
+  "Necromancer": "Pays health to use skills and heals from the damage dealt.",
+  "Spirit Wanderer": "Damage dealer. Every third hit prepares a stronger one that weakens enemy healing.",
+  "Hierophant": "Healer. Deals no skill damage. Heals and shields grow with maximum Mana."
+ },
+ "terms": [
+  [
+   "True Damage",
+   "True Damage",
+   "normally means damage that ignores defense. The game does not define it"
+  ],
+  [
+   "net damage",
+   "net damage",
+   "the game does not explain how this differs from normal damage"
+  ],
+  [
+   "Life Steal",
+   "Life Steal",
+   "heals you for a part of the damage you deal"
+  ],
+  [
+   "Shield",
+   "\\bshields?\\b(?! (bash|throw))",
+   "extra health that is used up first. All shields together are capped at 50% of max HP"
+  ],
+  [
+   "Stack",
+   "\\bstacks?\\b",
+   "an effect that builds up, one step at a time"
+  ],
+  [
+   "Execute",
+   "execut",
+   "kills a target below a health limit at once. Does not work on creatures"
+  ],
+  [
+   "Threat",
+   "\\bthreat\\b",
+   "decides who a monster attacks"
+  ],
+  [
+   "Negative effects",
+   "negative effect|cleans",
+   "harmful effects on you, such as slows and stuns"
+  ],
+  [
+   "Bleed, burn, poison",
+   "\\bbleed|\\bburn|\\bpoison",
+   "damage that keeps ticking for a while"
+  ],
+  [
+   "Mark",
+   "\\bmark(s|ed)?\\b",
+   "a tag on an enemy that other skills react to"
+  ],
+  [
+   "Olympiad",
+   "Olympiad",
+   "an arena mode against other players"
+  ],
+  [
+   "Critical Damage Multiplier",
+   "Critical Damage Multiplier",
+   "how hard critical hits are"
+  ],
+  [
+   "Fury",
+   "\\bfury\\b",
+   "the game does not explain it"
+  ],
+  [
+   "Fallen",
+   "\\bfallen\\b",
+   "most likely a player who is knocked down"
+  ]
+ ],
+ "steps": [
+  "Playing a Hierophant healer? Its heals grow with maximum Mana, so MEN and Robe armor matter more than INT."
+ ]
+}
