@@ -2,7 +2,7 @@
    node tools/update-data.js <folder with json files> */
 const fs = require('fs'), path = require('path');
 const src = process.argv[2], out = path.join(__dirname, '..', 'data');
-const KINDS = { meta: {}, stats: { stats: [], attributes: [], base: [], formulas: [] }, slots: [], weapons: [], skills: [], items: [], sets: [], stones: [], consumables: [], guide: {}, workers: {} };
+const KINDS = { meta: {}, stats: { stats: [], attributes: [], base: [], formulas: [] }, slots: [], weapons: [], skills: [], items: [], sets: [], stones: [], consumables: [], guide: {}, workers: {}, early: {} };
 const data = {}, problems = [];
 for (const [k, empty] of Object.entries(KINDS)) {
   const f = path.join(src, k + '.json');
@@ -70,6 +70,22 @@ for (const x of [...data.skills, ...data.sets]) {
 }
 /* Sources keep "player" but not who it was. */
 const clean = v => v.replace(/(Steam forum), \w+$/, '$1, player').replace(/(Discord), (?:player )?(?!update|several|player|developer)[A-Za-z]\w*(, \d{4}|$)/, '$1, player$2').replace(/developer \w+ in #\S+/, 'developer');
+/* Shield Bash's "+10% Physical Damage" is a buff, not a second hit. */
+for (const r of Object.values(data.skills.find(s => s.id === 'sword-shield-shield-bash').ranks)) if (r.values) r.values.hits = r.values.hits.slice(0, 1);
+/* Early Gains: damage against one monster per second of cooldown, weighted by how much attack the weapon gives at the same Grade. */
+const early = JSON.parse(fs.readFileSync(path.join(__dirname, 'early-gains.json'), 'utf8')), weaponAp = {};
+for (const i of data.items) if (i.type === 'weapon' && i.perGrade) weaponAp[i.weapon] = Math.max(weaponAp[i.weapon] || 0, i.perGrade['physical-ap'] || i.perGrade['magic-ap'] || 0);
+for (const k of ['adjust']) for (const id of Object.keys(early[k])) if (!data.skills.some(s => s.id === id)) problems.push('early gains: unknown skill ' + id);
+for (const id of [...early.skip, ...early.heal.map(x => x[0])]) if (!data.skills.some(s => s.id === id)) problems.push('early gains: unknown skill ' + id);
+const cast = (s, r) => { const a = early.adjust[s.id] || {}, hits = r.values.hits.map(parseFloat), base = a.flat || (a.first ? hits[0] : hits.reduce((n, x) => n + x, 0)); return (base * (a.times || 1) + (a.extra || 0)) * (a.pve || 1); };
+early.rows = data.skills.filter(s => s.ranks[1] && s.ranks[25] && (s.category === 'active' || (early.adjust[s.id] || {}).ranked) && !early.skip.includes(s.id) && ((s.ranks[1].values || {}).hits || []).length && s.ranks[1].cooldown).map(s => {
+  const a = early.adjust[s.id] || {}, one = s.ranks[1], top = s.ranks[25], w = weaponAp[s.weapon], d1 = cast(s, one), d25 = cast(s, top);
+  return { id: s.id, d1, d25, c1: one.cooldown, c25: top.cooldown, p1: d1 / one.cooldown * w, p25: d25 / top.cooldown * w, before: (s.slot || 1) - 1, note: a.note, pve: a.pve };
+});
+const best = Math.max(...early.rows.map(r => r.p25));
+for (const r of early.rows) for (const k of ['p1', 'p25']) r[k] = Math.round(r[k] / best * 1000) / 10;
+early.weaponAp = weaponAp;
+data.early = early;
 data.workers = { text: fs.readFileSync(path.join(__dirname, 'workers-guide.md'), 'utf8') };
 fs.mkdirSync(out, { recursive: true });
 for (const k of Object.keys(KINDS)) fs.writeFileSync(path.join(out, k + '.js'), `window.QUINFALL_DATA.${k} = ${JSON.stringify(data[k], (key, v) => typeof v === 'string' ? clean(v) : v, 1)};\n`);

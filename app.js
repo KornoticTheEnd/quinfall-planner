@@ -465,7 +465,35 @@
     });
   }
   const workersView = () => h('div', { class: 'start' }, ((RAW.workers || {}).text || '').split(/^## /m).filter(Boolean).map(s => { const n = s.indexOf('\n'); return win(s.slice(0, n), blocks(s.slice(n))); }));
-  const TABS = { start: ['Start Here', startView], build: ['Build', buildView], skills: ['Skills', skillsView], sets: ['Sets', setsView], workers: ['Workers', workersView], data: ['Data', dataView] };
+  function earlyView() {
+    const X = RAW.early || {}, steam = g => g && (/^https:/.test(g) ? g : 'https://store.steampowered.com/news/app/2294660/view/' + g), checked = 'checked ' + day(X.checked);
+    const sk = id => { const s = D.skillsById.get(id); return tip(h('button', { class: 'bare wn', onclick: () => jump(s.weapon, s.id) }, icon(s), h('span', {}, h('span', { class: 'link' }, s.name), h('br'), h('span', { class: 'small muted' }, `${weaponName(s)}, ${s.subclass}`))), () => skillTip(s), true); };
+    const pct = n => fmtNum(Math.round(n)) + '%', power = n => h('div', { class: 'power' }, h('b', {}, String(Math.round(n))), h('i', { style: `width:${Math.max(2, n * .6)}px` }));
+    const table = rows => h('div', { class: 'scroll' }, h('table', { class: 'etable' }, h('thead', {}, h('tr', {}, h('th', {}, 'Skill'), h('th', {}, 'Strength, rank 1'), h('th', {}, 'Strength, rank 25'), h('th', { class: 'wide' }, 'Damage per use'), h('th', { class: 'wide' }, 'Cooldown'), h('th', {}, 'Points before it'))),
+      h('tbody', {}, rows.map(r => h('tr', {}, h('td', {}, sk(r.id), r.note && h('div', { class: 'small muted' }, cap(r.note))), h('td', {}, power(r.p1)), h('td', {}, power(r.p25)), h('td', { class: 'wide' }, r.d1 === r.d25 ? pct(r.d1) : `${pct(r.d1)} to ${pct(r.d25)}`), h('td', { class: 'wide' }, r.c1 === r.c25 ? r.c1 + ' s' : `${r.c1} s to ${r.c25} s`), h('td', {}, String(r.before)))))));
+    const facts = l => h('div', { class: 'tgrid' }, l.map(([t, x]) => h('div', { class: 'term' }, h('h3', {}, t), h('p', {}, x))));
+    const rows = X.rows || [], top = (f, n) => [...rows].sort((a, b) => f(b) - f(a)).slice(0, n);
+    return h('div', { class: 'start' },
+      win('Early Gains', [h('p', {}, 'What gives the most for the least on a fresh server. Made for the free-to-play relaunch, The Quinfall: Chronicles, which has no date yet.'),
+        h('p', { class: 'muted' }, 'Numbers come from game version ' + D.meta.gamePatch + '. The relaunch may change them, so read the tooltips again on the first day.'), h('ol', { class: 'steps' }, X.steps.map(t => h('li', {}, t)))]),
+      win('Good first picks', [h('p', { class: 'muted' }, 'Chosen from the numbers below for playing alone against monsters. Nobody has tested them on the new server.'),
+        h('div', { class: 'pickrow' }, X.picks.map(([w, sub, t]) => h('div', { class: 'frame wcard' }, h('button', { class: 'bare wn', onclick: () => jump(w) }, icon(D.weaponsById.get(w)), h('span', {}, h('span', { class: 'serif gold' }, sub), h('br'), h('span', { class: 'small muted' }, D.weaponsById.get(w).name))), h('p', {}, t))))]),
+      win('Skills that grow the most', [h('p', {}, 'These gain the most damage from rank 1 to rank 25. Put your points here first.'), table(top(r => r.p25 - r.p1, 10)),
+        h('p', { class: 'small muted' }, 'Strength compares damage to one monster per second of cooldown, with weapons of the same Grade. The best skill is 100. It counts monster bonuses, cooldowns that get shorter and how much attack each weapon gives. It leaves out passives, critical hits, enemy defense and casting time, so use it as a guide. Ultimates are left out, except one with a 15 s cooldown.')]),
+      win('Strong from rank 1', [h('p', {}, 'One point is enough to make these worth using.'), table(top(r => r.p1, 8))]),
+      win('More damage against monsters', facts(X.pve)),
+      win('Strong self-healing', [h('div', { class: 'scroll' }, h('table', { class: 'etable' }, h('tbody', {}, X.heal.map(([id, t]) => h('tr', {}, h('td', {}, sk(id)), h('td', {}, t)))))), h('p', { class: 'small muted' }, X.healTips)]),
+      win('Fresh server: announced for the relaunch', [h('p', { class: 'small muted' }, 'From the ', h('a', { href: steam('476982216526662765'), target: '_blank', rel: 'noopener noreferrer' }, 'developers\' announcement'), ' of 29 Dec 2026. The plans can still change.'),
+        h('div', { class: 'tgrid' }, X.relaunch.map(([t, x, u]) => h('div', { class: 'term' }, h('h3', {}, t), h('p', {}, x, u && [' ', h('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, 'Price source')]))))]),
+      win('Fresh server: works in the game today', [h('p', { class: 'small muted' }, 'True in the current version. The early game and almost all rewards are being reworked, so check these again after the relaunch.'),
+        h('div', { class: 'tgrid' }, X.now.map(([d, t, x, g]) => h('div', { class: 'term' }, h('h3', {}, t), h('p', {}, x), h('a', { class: 'small', href: steam(g), target: '_blank', rel: 'noopener noreferrer' }, 'Patch notes, ' + day(d)))))]),
+      win('Known problems and unclear points', h('ul', { class: 'plain buglist' }, [
+        'We don\'t know if the one-week EXP boost for new accounts will exist on the new server.',
+        'It is not announced whether skills, food, cards or stones will be rebalanced for the relaunch.',
+        'The early Grade and level of gear on the new server are unknown. All strength numbers use level 100 weapons.',
+        'Skills that lower a monster\'s defense may help only the player who used them, according to one player report of 4 Dec 2026.'].map(t => h('li', {}, t, ' ', h('span', { class: 'small muted' }, '(' + checked + ')'))))));
+  }
+  const TABS = { start: ['Start Here', startView], early: ['Early Gains', earlyView], build: ['Build', buildView], skills: ['Skills', skillsView], sets: ['Sets', setsView], workers: ['Workers', workersView], data: ['Data', dataView] };
   function go(t) { ui.tab = t; render(); scrollTo(0, 0); }
   function codeDialog() {
     const area = h('textarea', { 'aria-label': 'Build code' }); area.value = E.encode(store.current);

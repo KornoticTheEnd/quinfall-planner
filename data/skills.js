@@ -520,8 +520,7 @@ window.QUINFALL_DATA.skills = [
     "values": {
      "damage": "180% + 10%",
      "hits": [
-      "180%",
-      "10%"
+      "180%"
      ]
     }
    },
@@ -532,8 +531,7 @@ window.QUINFALL_DATA.skills = [
     "values": {
      "damage": "660% + 10%",
      "hits": [
-      "660%",
-      "10%"
+      "660%"
      ]
     }
    }

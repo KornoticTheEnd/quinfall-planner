@@ -151,6 +151,11 @@ dialog{background:linear-gradient(160deg,#1b130d,#0d0906);color:var(--text);bord
 .tgrid,.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px 24px}.term p{color:var(--text)}.term h3{color:var(--gold)}
 .nowrap{white-space:nowrap}.pgrid>div{display:grid;gap:7px;align-content:start}.pgrid h3{color:var(--gold)}.link{color:var(--strong);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--bronze)}.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted)}
 @media(max-width:600px){.nowrap{white-space:normal}}
+/* early gains */
+.etable td:nth-child(n+2){font-variant-numeric:tabular-nums}.etable .ico{width:34px;height:34px}.etable .wn{display:flex;gap:9px;align-items:center;text-align:left}
+.power{display:flex;align-items:center;gap:8px;min-width:90px}.etable .power{color:inherit}.power i{display:block;height:7px;background:linear-gradient(90deg,#8a6130,#e3ad62)}
+.pickrow{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+@media(max-width:600px){.etable .ico,.etable .power i,.etable .wide{display:none}.etable th,.etable td{padding:6px 5px}.etable .power{min-width:0}.etable th{overflow-wrap:normal}}
 footer{padding:0 16px 24px}
 .build>.bugs{grid-column:1/-1}.buglist{display:grid;gap:4px}
 @media(max-width:600px){#tabs{flex-wrap:wrap}#tabs button{min-width:0;flex:1 1 30%;padding:5px 6px}}

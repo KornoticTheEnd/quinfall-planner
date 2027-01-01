@@ -1,0 +1,90 @@
+{
+ "checked": "2027-01-01",
+ "adjust": {
+  "war-hammer-steel-vortex": {"pve": 1.5},
+  "life-staff-soul-cascade": {"pve": 2},
+  "life-staff-mana-tide": {"pve": 2},
+  "sword-shield-reckoning": {"times": 3, "pve": 1.6, "note": "3 strikes"},
+  "life-staff-soul-beacon": {"times": 3, "note": "3 pulses"},
+  "life-staff-redemption": {"times": 5, "note": "stays in the zone for 5 s"},
+  "two-handed-sword-razor-echo": {"times": 5, "note": "used 5 times"},
+  "two-handed-sword-sword-dance": {"flat": 429},
+  "two-handed-sword-doomfall": {"times": 3, "note": "all 3 waves hit"},
+  "bow-quick-draw": {"times": 5, "note": "all 5 arrows hit"},
+  "bow-skyshot": {"note": "if ranks raise both shots"},
+  "bow-singularity-shot": {"first": true},
+  "two-handed-sword-final-verdict": {"first": true},
+  "dual-axe-execution": {"first": true},
+  "dual-dagger-venom-burst": {"note": "with 1 poison stack"},
+  "dual-axe-deathroll": {"times": 1.3, "note": "with the full bleed"},
+  "arcane-staff-meteor": {"first": true, "extra": 60, "note": "with the full burn"},
+  "arcane-staff-maw-of-hell": {"times": 1.48},
+  "arcane-staff-grave-legion": {"times": 1.48, "extra": 45, "note": "with the full burn"},
+  "arcane-staff-necro-herd": {"first": true, "times": 1.48},
+  "arcane-staff-agony-wall": {"times": 1.48},
+  "arcane-staff-inferno-trick": {"times": 1.48},
+  "arcane-staff-revenants-vengeance": {"times": 1.48, "extra": 75, "ranked": true, "note": "with the full bleed"}
+ },
+ "skip": ["bow-dual-barrage", "dual-crossbow-multi-shot"],
+ "picks": [
+  ["war-hammer", "Brawler", "Steel Vortex is the strongest skill against monsters at rank 1 and at rank 25, and it shields you while it hits. It is the third skill, so you can reach it with your first few weapon levels."],
+  ["dual-axe", "Savage", "The passive gives up to 25% Life Steal just for hitting things, so you heal without spending a point."],
+  ["dual-dagger", "Viper", "Thousand Cut hits hard and heals you for all the damage it deals."]
+ ],
+ "pve": [
+  ["Skills with a monster bonus", "Soul Cascade and Mana Tide (Life Staff) deal 100% more to monsters, Reckoning (Sword / Shield) 60% more and Steel Vortex (War Hammer) 50% more. This works from rank 1."],
+  ["Food", "Bitter Soup gives +10% (Tier 2) or +15% (Tier 3) PvE damage for 30 minutes. Cactus Essence Plant Soup Tier 2 gives +7% damage and +10% defense."],
+  ["Skill Stones", "Monster Slaughterer gives one skill +5% (Low) or +15% (High) damage to creatures, and Monster Slayer Medium gives +8%. Put it in your main farming skill. Patron Damage does the same for bosses: +3%, +5% or +10%."],
+  ["Power Cards", "Attach Card gives +6% (Stage B) or +9% (Stage A) damage against monsters. Defense Card lowers the damage you take from them by 4% to 9%."],
+  ["Passives that lift all damage", "Legionnaire (Spear): +20% while you are above 60% health. Archer (Bow): every hit adds 20% of your attack as True Damage. Demolisher (War Hammer): lowers enemy defense by up to 25%."],
+  ["Damage from the monster's own HP", "Brawler (War Hammer): after 4 hits, the next one deals 5% of the target's maximum HP. This gets better as monsters get bigger. We don't know if bosses resist it."],
+  ["Sets and armor type", "These count against everything. Bladeweaver gives +15% AP at 4 pieces, Spellfire +10% AP and +5% critical chance. Light armor gives +15% Physical AP, Robe +30% Magic AP."]
+ ],
+ "heal": [
+  ["dual-axe-savage-bloodlust", "Up to 25% Life Steal on everything, all the time in a fight. Passive, needs no points."],
+  ["dual-dagger-thousand-cut", "Heals 100% of its damage: 273% of your attack at rank 1, 585% at rank 25, for each enemy hit, every 11 s."],
+  ["war-hammer-steel-vortex", "Not a heal but a shield: 3% of maximum HP per hit, up to 18%, every 6 s."],
+  ["dual-crossbow-hunter-hunter-instinct", "Up to 18% Life Steal. Passive, needs no points. Keep attacking, or the stacks drop."],
+  ["two-handed-sword-frenzy", "Life Steal, attack and speed up by 10.6% at rank 1 and 25% at rank 25, for 7 s of every 15 s. Your defense drops by 15%."],
+  ["bow-piercing-arrow", "Heals 35% of its damage and goes through a whole line of enemies. Up every 10 s."],
+  ["sword-shield-battle-frenzy", "10% Life Steal and +20.8% damage at rank 1, +40% at rank 25, for 6 s of every 15 s."],
+  ["war-hammer-brawler-discharge", "Shield of 10% of maximum HP after every 4 hits. Passive, needs no points."],
+  ["war-hammer-unyielding", "Shield of 15.5% of maximum HP at rank 1 and 27.5% at rank 25. Its cooldown falls from 14.7 s to 7.5 s."],
+  ["arcane-staff-necromancer-necromancer", "Heals 10% of the damage you deal, but each skill costs 1.5% of your current health."],
+  ["dual-dagger-death-waltz", "Ultimate. Heals 100% of its damage: 302% of your attack at rank 1 and 830% at rank 25, for each enemy hit, every 75 s."],
+  ["life-staff-sacred-instinct", "Heals you and your whole party every 10 s and adds a 25% shield. Hierophant skills deal no damage, so this is for groups. It grows with maximum Mana."]
+ ],
+ "healTips": "Life Steal and \"heals for damage dealt\" grow with your attack, so they get better with every damage upgrade. Heavy armor lowers healing by 30%, Robe raises it by 20%. All shields together stop at 50% of maximum HP.",
+ "relaunch": [
+  ["Owners get a head start", "Everyone who buys the game before the free-to-play launch gets $20 worth of vCoin, a costume and a tag. The game was $0.99 on Steam on 31 Dec 2026, so check the price before the switch.", "https://www.mmorpg.com/news/the-quinfall-looks-for-a-fresh-start-with-free-to-play-relaunch-and-major-gameplay-overhaul-2000139577"],
+  ["A new server, no date yet", "It opens with the relaunch, with several channels for up to 10,000 players each. The first seasonal servers follow about 4 months later and are planned to move into it."],
+  ["Gear above +6 can't be traded", "Sell or buy gear at +6 or lower. Anything higher you have to enhance yourself. +6 already adds 211% to an item's base stats."],
+  ["Skip Elite Jewelry", "It is being removed, so don't plan around it."],
+  ["PvP and PvE shops close", "Points you would have spent there may lose their use. Almost all in-game rewards change too."],
+  ["Four starting areas", "Each has its own advantages and economy. Pick the same one as your friends, and read its bonuses before you choose."],
+  ["Same level cap", "Locked areas open without a higher cap, so levels and weapon levels stay worth it."],
+  ["Bigger clans", "Up to 100 members and 2 alliances. Joining early gives you people for group areas and a clan altar."]
+ ],
+ "now": [
+  ["2026-04-20", "New accounts get +50% EXP for one week", "Create your account when you have time to play, because the week is limited. We don't know if the timer starts at signup or at the first login.", "725783900692939382"],
+  ["2026-05-29", "Level 100 comes first", "The EXP needed per level was halved. The developers say that the core content begins after level 100.", "702143710591189923"],
+  ["2026-05-26", "Monsters below level 100 are weaker", "They have 50% less HP and deal 50% less damage. Put your points in damage while you level.", "690884077303104781"],
+  ["2026-07-30", "Hunt champions", "Champion monsters deal 50% less damage and give 50% more rewards than before.", "696519918583022124"],
+  ["2026-02-14", "Loot goes to who did the most damage", "The last hit no longer counts. In crowded areas, pick monsters nobody is fighting, or join a party, because its damage is added together.", "603055190765994112"],
+  ["2026-05-25", "Buy EXP scrolls at the Pelthera Statue", "1,500,000 silver for one hour. Save them for long hunting sessions.", "690884077303104156"],
+  ["2026-05-25", "Do the town board quests", "They give Tera Fragments.", "690884077303104156"],
+  ["2026-12-12", "Run dungeons", "Rewards went up by 30% on average. Treasure chests appear only after 10% of the creatures are dead, so don't rush past everything.", "654873763323576958"],
+  ["2026-12-05", "Use arena fights for silver", "Arena silver went up 15 times.", "683020539207354033"],
+  ["2026-12-05", "Combine Power Stones of the same type", "The result is now always the next tier of that type. Mixed stones give a random one.", "683020539207354033"],
+  ["2026-03-27", "Gather while you travel", "Profession EXP also gives PvE points. Harvesting EXP was doubled and mining EXP tripled on 21 Feb 2026.", "502853900165972083"]
+ ],
+ "steps": [
+  "Pick one weapon and one subclass and stay with it. You get one skill point per weapon level, and only on the weapon you level.",
+  "Put 1 point in each skill until you reach the one you want, then put everything in that skill. Each skill needs the one before it at rank 1.",
+  "Put attribute points in STR for physical weapons or INT for magic: +0.25% attack per point.",
+  "Upgrade your weapon first. It gives most of your attack, and every skill and every heal from damage grows with it.",
+  "Take gear to +4 when you can. +3 adds 24% to base stats and +4 adds 86%.",
+  "Wear 4 pieces with the same attack Talisman early. Set bonuses are the same for every rarity.",
+  "Eat PvE food before every long hunt, and put a monster Skill Stone in your main skill."
+ ]
+}
