@@ -34,3 +34,11 @@ test('shields hold stones and a set, Grade decides rarity', () => {
   const shield = D.itemsById.get('shield'); assert.ok(E.takes({ id: 'off-hand' }, shield)); assert.ok(!E.takes({ id: 'off-hand' }, { type: 'ammo' }));
   assert.equal(E.rarityOf({ perGrade: {}, reqLevel: 100, grade: 240 }, { grade: 288 }), 'legendary'); assert.equal(E.rarityOf({ perGrade: {}, reqLevel: 100, grade: 300 }, { grade: 287 }), 'rare');
 });
+test('weapon crit replaces the base, CON regeneration uses final HP', () => {
+  const M = E.prepare({ stats: { stats: [stat('hp'), pct('hp'), stat('hp-regeneration'), stat('hp-regen-max', { helper: true, fromMax: 'hp', adds: 'hp-regeneration' }), stat('critical-damage-multiplier')], attributes: [{ id: 'con', name: 'CON', perPoint: { 'hp-percent': 0.15, 'hp-regen-max': 0.0025 } }],
+    base: [{ level: 100, status: 'verified', stats: { hp: 1200, 'hp-regeneration': 10, 'critical-damage-multiplier': 105 } }], weaponBaseCritMultiplier: { values: { bow: 128 } } },
+    slots: [{ id: 'weapon', name: 'Weapon' }], items: [{ id: 'b', name: 'B', type: 'weapon', weapon: 'bow', stats: {} }] });
+  const t = o => E.compute(M, E.cleanBuild(o)).totals, a = t({ attrs: { con: 100 } });
+  assert.equal(a.hp.value, 1380); assert.equal(a['hp-regeneration'].value, 13.45); assert.equal(a['critical-damage-multiplier'].value, 105);
+  assert.equal(t({ gear: { weapon: { item: 'b' } } })['critical-damage-multiplier'].value, 128);
+});

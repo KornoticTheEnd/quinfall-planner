@@ -544,6 +544,22 @@ window.QUINFALL_DATA.stats = {
    ],
    "helper": true,
    "description": "Percent bonus applied to MP Regeneration"
+  },
+  {
+   "id": "hp-regeneration-from-max-hp-percent",
+   "name": "HP Regeneration from maximum HP",
+   "unit": "percent",
+   "helper": true,
+   "fromMax": "hp",
+   "adds": "hp-regeneration"
+  },
+  {
+   "id": "mp-regeneration-from-max-mp-percent",
+   "name": "MP Regeneration from maximum MP",
+   "unit": "percent",
+   "helper": true,
+   "fromMax": "mp",
+   "adds": "mp-regeneration"
   }
  ],
  "attributes": [
@@ -553,6 +569,7 @@ window.QUINFALL_DATA.stats = {
    "perPoint": {
     "physical-ap-percent": 0.25
    },
+   "maxPoints": 100,
    "maxPointsSeen": 100,
    "tooltip": "%0.25 Physical AP",
    "status": "verified",
@@ -570,6 +587,7 @@ window.QUINFALL_DATA.stats = {
    "perPoint": {
     "physical-dp-percent": 0.25
    },
+   "maxPoints": 100,
    "maxPointsSeen": 100,
    "tooltip": "%0.25 Physical DP",
    "status": "verified",
@@ -586,8 +604,9 @@ window.QUINFALL_DATA.stats = {
    "name": "CON",
    "perPoint": {
     "hp-percent": 0.15,
-    "hp-regeneration-percent": 0.15
+    "hp-regeneration-from-max-hp-percent": 0.0025
    },
+   "maxPoints": 100,
    "maxPointsSeen": 100,
    "tooltip": "%0.15 HP + HP Regen",
    "status": "verified",
@@ -605,6 +624,7 @@ window.QUINFALL_DATA.stats = {
    "perPoint": {
     "magic-ap-percent": 0.25
    },
+   "maxPoints": 100,
    "maxPointsSeen": 100,
    "tooltip": "%0.25 Magic AP",
    "status": "verified",
@@ -622,6 +642,7 @@ window.QUINFALL_DATA.stats = {
    "perPoint": {
     "magic-dp-percent": 0.25
    },
+   "maxPoints": 100,
    "maxPointsSeen": 100,
    "tooltip": "%0.25 Magic DP",
    "status": "verified",
@@ -638,8 +659,9 @@ window.QUINFALL_DATA.stats = {
    "name": "MEN",
    "perPoint": {
     "mp-percent": 0.25,
-    "mp-regeneration-percent": 0.25
+    "mp-regeneration-from-max-mp-percent": 0.0025
    },
+   "maxPoints": 100,
    "maxPointsSeen": 100,
    "tooltip": "%0.25 MP + MP Regen",
    "status": "verified",
@@ -654,24 +676,49 @@ window.QUINFALL_DATA.stats = {
  ],
  "attributePoints": {
   "totalAtLevel100": 200,
-  "note": "The level 100 character seen has 200 points spent and 0 unused. Maximum per attribute looks like 100.",
-  "status": "unverified"
+  "maxPerAttribute": 100,
+  "linear": true,
+  "note": "Measured 2027-01-01. Every point gives the same amount from the first to the last: STR was read at 0, 21, 60 and 100, CON at 0, 1, 22 and 100, DEF at 0, 2 and 5, INT, RES and MEN at 0, 1 and 4. A 101st point in STR was refused. A point is spent at once when + is clicked.",
+  "status": "verified",
+  "sources": [
+   {
+    "type": "ingame",
+    "label": "In-game tooltip, client v1.6.0.1",
+    "date": "2027-01-01"
+   }
+  ]
  },
  "base": [
   {
    "level": 100,
-   "label": "Character base (estimate)",
-   "status": "unverified",
-   "note": "Base HP, MP and crit chance are estimates from one level 100 character. The part of HP and MP regeneration that comes from max HP and MP is not known, so those two read low.",
    "stats": {
-    "hp": 1190,
+    "hp": 1200,
     "mp": 1700,
-    "critical-hit-chance": 7,
+    "hp-regeneration": 10,
+    "mp-regeneration": 5,
+    "critical-hit-chance": 10,
+    "critical-damage-multiplier": 105,
+    "accuracy": 1,
+    "evasion": 1,
+    "physical-ap": 0,
+    "magic-ap": 0,
+    "physical-dp": 0,
+    "magic-dp": 0,
+    "run-speed": 100,
     "attack-speed": 100,
     "casting-speed": 100,
-    "run-speed": 100,
     "healing-multiplier": 100
-   }
+   },
+   "note": "Read with all gear off and no attribute points. The game never shows AP or DP below 1. The critical damage multiplier is 105 with no weapon and is replaced by the weapon value.",
+   "status": "verified",
+   "sources": [
+    {
+     "type": "ingame",
+     "label": "In-game tooltip, client v1.6.0.1",
+     "date": "2027-01-01"
+    }
+   ],
+   "label": "Character base, level 100"
   }
  ],
  "weaponBaseCritMultiplier": {
@@ -682,19 +729,22 @@ window.QUINFALL_DATA.stats = {
    "dual-dagger": 133,
    "sword-shield": 123,
    "spear": 128,
-   "arcane-staff": 130,
+   "arcane-staff": 120,
    "life-staff": 110,
    "dual-crossbow": 133,
    "bow": 128
   },
-  "status": "official",
+  "noWeapon": 105,
+  "truncheon": 105,
+  "status": "verified",
   "sources": [
    {
-    "type": "patch",
-    "label": "v1.0.0.29, and v1.0.0.30 for dagger, crossbow and bow"
+    "type": "ingame",
+    "label": "In-game tooltip, client v1.6.0.1",
+    "date": "2027-01-01"
    }
   ],
-  "note": "Bow 128 is confirmed in game: 128 + 10 (Light) + 10 (Dragonclaw) + 10 (Eldritch Catalyst) = 158 shown."
+  "note": "All weapon types were put on and read in game 2027-01-01. Arcane Staff gives 120 in game, patch v1.0.0.29 says 130. The value does not depend on weapon level. It is replaced, not added, so a weapon at 128 plus Light +10 shows 138."
  },
  "armorTypeBonuses": {
   "values": {
@@ -727,7 +777,40 @@ window.QUINFALL_DATA.stats = {
     "healing-multiplier": -30
    }
   },
-  "rule": "Armor type is set by the heaviest piece worn. In game, one Light armor piece plus three Robe pieces counts as Light.",
+  "rule": "Armor type is set by the heaviest piece worn, not by total Armor Weight: one Light armor piece plus three Robe pieces counts as Light, one Heavy armor piece plus three Robe pieces counts as Heavy, and two Robe pieces (weight 8) count as Robe while one Light armor alone (weight 7) counts as Light.",
+  "status": "verified",
+  "sources": [
+   {
+    "type": "ingame",
+    "label": "In-game tooltip, client v1.6.0.1",
+    "date": "2027-01-01"
+   }
+  ]
+ },
+ "armorWeight": {
+  "values": {
+   "armor": {
+    "robe": null,
+    "light": 7,
+    "heavy": 10
+   },
+   "helmet": {
+    "robe": 4,
+    "light": null,
+    "heavy": null
+   },
+   "gauntlet": {
+    "robe": 4,
+    "light": null,
+    "heavy": null
+   },
+   "boots": {
+    "robe": 4,
+    "light": null,
+    "heavy": null
+   }
+  },
+  "note": "Read by putting pieces on one at a time. Only armor pieces add weight. Empty values: no such piece was available to try on.",
   "status": "verified",
   "sources": [
    {
@@ -794,21 +877,27 @@ window.QUINFALL_DATA.stats = {
   },
   {
    "id": "hp",
-   "text": "HP = (base HP + gear and Power Stones) x (1 + CON % + card %) x (1 + armor type %)",
-   "status": "unverified",
-   "note": "Level 100 base HP would be about 1190 if this is right. One character is not enough to confirm it."
+   "text": "HP = (base HP + gear and Power Stones) x (1 + CON % + card % + set %) x (1 + armor type %)",
+   "status": "verified",
+   "note": "Base 1200. Set HP % (Divine Aegis) is added to the CON and card %. Checked on 16 gear combinations from 1904 to 49716 HP, largest difference 4 HP."
   },
   {
    "id": "mp",
    "text": "MP = (base MP + gear) x (1 + MEN % + set %) x (1 + armor type %)",
-   "status": "unverified",
-   "note": "Level 100 base MP would be about 1700 if this is right."
+   "status": "verified",
+   "note": "Base 1700. Checked from 1700 to 33802 MP in Robe, Light and Heavy, largest difference 7 MP."
   },
   {
    "id": "crit",
-   "text": "Critical Hit Chance = 7% base + gear + sets",
-   "status": "unverified",
-   "note": "34% shown on a real character: 25% from gear, stones and sets, 2% from a character bonus, and the remaining 7% is taken as the base."
+   "text": "Critical Hit Chance = 10% base + Power Stones + sets + character bonus, rounded down",
+   "status": "verified",
+   "note": "12% with no gear, 2% of it from the character bonus (can be active or not). A T1 stone gives about 0.95%, shown as 1%. Calculated 36.2, shown 36."
+  },
+  {
+   "id": "accuracy-evasion",
+   "text": "Accuracy = 1 + gear + Power Stones. Evasion = 1 + gear + Power Stones. No attribute or armor type changes them.",
+   "status": "verified",
+   "note": "Calculated 40.4 Evasion (40 shown) and 34.4 Accuracy (34 shown)."
   },
   {
    "id": "grade",
@@ -818,9 +907,9 @@ window.QUINFALL_DATA.stats = {
   },
   {
    "id": "regen",
-   "text": "HP Regeneration = (base + sets) x (1 + CON %); MP Regeneration = (base + gear + sets) x (1 + MEN %)",
-   "status": "unverified",
-   "note": "Shown 164 HP and 25 MP. Level 100 base would be about 103 HP and 5 MP."
+   "text": "HP Regeneration = 10 + gear + Power Stones + sets + CON points x 0.0025% of maximum HP. MP Regeneration = 5 + gear + Power Stones + sets + MEN points x 0.0025% of maximum MP. Rounded down.",
+   "status": "verified",
+   "note": "CON 100 with 45962 HP: 10 + 40 + 114.9 = 164 shown. CON 22 with 41728 HP: 72 shown. MEN 4 with 33802 MP: 71 shown. The stone part is taken from the tooltip and was not tried on."
   },
   {
    "id": "damage",
@@ -915,20 +1004,6 @@ window.QUINFALL_DATA.stats = {
     }
    ],
    "note": "Percentages were not published. Use the in-game ones. All older Heavy, Light and Robe numbers are obsolete."
-  },
-  {
-   "id": "regen",
-   "text": "HP and MP Regeneration scale with max HP and max MP.",
-   "status": "official",
-   "sources": [
-    {
-     "type": "patch",
-     "label": "Patch v1.0.0.30",
-     "url": "https://store.steampowered.com/news/app/2294660/view/690884077303104781",
-     "date": "2026-05-26"
-    }
-   ],
-   "note": "The exact rule was not published, so show regeneration as the listed number and do not convert it to HP per second."
   },
   {
    "id": "power-stones",
@@ -1083,20 +1158,6 @@ window.QUINFALL_DATA.stats = {
     }
    ],
    "note": "One player, not confirmed."
-  },
-  {
-   "id": "grade",
-   "text": "Player report: a higher Grade does not always mean higher stats between items of the same name.",
-   "status": "community",
-   "sources": [
-    {
-     "type": "player",
-     "label": "Steam forum, player",
-     "url": "https://steamcommunity.com/app/2294660/discussions/0/824857476142890000/",
-     "date": "2026-02-15"
-    }
-   ],
-   "note": "From before several item changes. In-game data on 2027-01-01 shows stats rising with Grade within one item type."
   },
   {
    "id": "hp-drop-robe",

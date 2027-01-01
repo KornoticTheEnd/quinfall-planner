@@ -38,17 +38,24 @@ for (const k of ['skills', 'sets', 'stones', 'items']) for (const x of data[k]) 
 const short = JSON.parse(fs.readFileSync(path.join(__dirname, 'short-notes.json'), 'utf8')), beginner = research('beginner') || { problems: [], terms: [], firstSteps: [] };
 const known = { skill: {}, set: {}, stat: {}, general: [] };
 const note = (scope, id, kind, text, url, source, date) => (known[scope][id] = known[scope][id] || []).push({ kind, text, url, source, date });
+/* Measured in game on 2027-01-01, so these older notes are settled. */
+beginner.problems = beginner.problems.filter(p => !reports.dropNotes.includes(p.targetId || p.skillId));
+for (const t of beginner.terms) if (short.termTexts[t.id]) { t.text = short.termTexts[t.id]; t.source = 'Measured in game, v1.6.0.1'; t.date = '2027-01-01'; delete t.unknown; delete t.url; }
 for (const p of beginner.problems) p.scope === 'general' ? known.general.push({ id: p.targetId, kind: p.kind, text: p.line, url: p.url, source: p.source, date: p.date }) : note(p.scope, p.skillId || p.targetId, p.kind, p.line, p.url, p.source, p.date);
 for (const [scope, list] of [['skill', short.skills], ['set', short.sets], ['stat', short.statProblems]]) for (const [id, l] of Object.entries(list)) for (const [kind, text] of l) note(scope, id, kind, text);
 data.guide = { known, plain: Object.assign({}, Object.fromEntries(beginner.terms.map(t => [t.id, t.text])), short.plain), topics: beginner.terms, steps: [...beginner.firstSteps.slice(0, 2), ...short.steps, ...beginner.firstSteps.slice(2)], words: short.terms, planner: short.planner, subclasses: short.subclasses };
 const rules = research('stats');
-if (rules) data.stats.formulas = [...(data.stats.formulas || []), ...(rules.formulas || []).filter(f => !/^OBSOLETE/.test(f.text))];
-for (const f of data.stats.formulas) if (f.id === 'crit') f.note = '34% shown on a real character: 25% from gear, stones and sets, 2% from a character bonus, and the remaining 7% is taken as the base.';
+/* Rules measured in game replace the patch note summary with the same id. */
+if (rules) { const measured = new Set((data.stats.formulas || []).map(f => f.id)); data.stats.formulas = [...(data.stats.formulas || []), ...(rules.formulas || []).filter(f => !/^OBSOLETE/.test(f.text) && !measured.has(f.id))]; }
 for (const f of data.stats.formulas) if (f.note) f.note = f.note.replace(', and the in-game thread reproduced a real character with them', ', and they reproduce a real character').replace('My reading', 'Our reading');
 /* Off-hand and card slots take no Talisman or Power Stones. */
 for (const s of data.slots) if (s.sockets === undefined && /^card-/.test(s.id)) s.sockets = false;
-/* Base values until the research files have them: see base-values.json. */
-if (!(data.stats.base || []).some(b => Object.values(b.stats || {}).some(v => typeof v === 'number'))) data.stats.base = JSON.parse(fs.readFileSync(path.join(__dirname, 'base-values.json'), 'utf8'));
+for (const b of data.stats.base) b.label = 'Character base, level ' + b.level;
+/* The tooltip rounds this stone to 1%. The character totals only fit about 0.95%. */
+const crit1 = data.stones.find(x => x.id === 'power-critical-chance-t1');
+crit1.exact = { 'critical-hit-chance': 0.95 }; crit1.notes = [...(crit1.notes || []), 'The tooltip shows 1%, but the measured character totals only fit about 0.95%, so the planner counts 0.95% (measured 2027-01-01).'];
+/* Attribute regeneration: a share of the final maximum HP or MP. */
+for (const [k, name] of [['hp', 'HP'], ['mp', 'MP']]) data.stats.stats.push({ id: `${k}-regeneration-from-max-${k}-percent`, name: `${name} Regeneration from maximum ${name}`, unit: 'percent', helper: true, fromMax: k, adds: k + '-regeneration' });
 for (const w of data.weapons) if (!w.icon && fs.existsSync(path.join(src, 'icons', `weapon-${w.id}.png`))) w.icon = `icons/weapon-${w.id}.png`;
 const statIds = new Set([...data.stats.stats || [], ...data.stats.attributes || []].map(s => s.id));
 const ids = k => new Set(data[k].map(x => x.id)), setIds = ids('sets'), weaponIds = ids('weapons');

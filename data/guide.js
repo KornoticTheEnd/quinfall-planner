@@ -184,15 +184,6 @@ window.QUINFALL_DATA.guide = {
    ]
   },
   "set": {
-   "eldritch-catalyst": [
-    {
-     "kind": "official",
-     "text": "Tooltip: 2 pieces give 20 HP Regeneration. Last patch note: 50.",
-     "url": "https://store.steampowered.com/news/app/2294660/view/690884077303104156",
-     "source": "Patch v1.0.0.29",
-     "date": "2026-05-25"
-    }
-   ],
    "tempest-bound": [
     {
      "kind": "analysis",
@@ -225,34 +216,10 @@ window.QUINFALL_DATA.guide = {
      "date": "2026-08-03"
     }
    ],
-   "hp-regeneration": [
-    {
-     "kind": "analysis",
-     "text": "The planner shows too little. The part that comes from maximum HP was never published."
-    }
-   ],
-   "mp-regeneration": [
-    {
-     "kind": "analysis",
-     "text": "The planner shows too little. The part that comes from maximum MP was never published."
-    }
-   ],
-   "hp": [
-    {
-     "kind": "analysis",
-     "text": "The character's own base HP is an estimate from one level 100 character."
-    }
-   ],
-   "mp": [
-    {
-     "kind": "analysis",
-     "text": "The character's own base MP is an estimate from one level 100 character."
-    }
-   ],
    "critical-hit-chance": [
     {
      "kind": "analysis",
-     "text": "The 7% you start with is an estimate from one level 100 character."
+     "text": "Some characters have a +2% critical chance under Character Bonuses. It is not counted here. Add it under Manual bonuses if yours is active (measured 2027-01-01)."
     }
    ]
   },
@@ -290,13 +257,13 @@ window.QUINFALL_DATA.guide = {
   "mp": "Mana, spent on skills.",
   "critical-hit-chance": "Chance that a hit is critical. More than 100% does nothing.",
   "critical-damage-multiplier": "How hard critical hits land. Every weapon starts with its own value, from 110% (Life Staff) to 133% (Dual Dagger, Dual Crossbow).",
-  "hp-regeneration": "Restores HP over time. It grows with your maximum HP, but the exact rule is not published.",
-  "mp-regeneration": "Restores MP over time. It grows with your maximum MP, but the exact rule is not published.",
+  "hp-regeneration": "Restores HP over time. You start with 10. Gear, Power Stones and sets add to it, and each CON point adds 0.0025% of your maximum HP.",
+  "mp-regeneration": "Restores MP over time. You start with 5. Gear, Power Stones and sets add to it, and each MEN point adds 0.0025% of your maximum MP.",
   "accuracy": "The game does not explain what it does, and the developers have not published it.",
   "evasion": "The game does not explain what it does, and the developers have not published it.",
   "critical-defense-chance": "The game does not explain this stat.",
   "knockout-power": "The game does not explain this stat.",
-  "attributes": "Points you spend on your character. STR: Physical AP. INT: Magic AP. DEF: Physical DP. RES: Magic DP. CON: HP. MEN: MP. Each point adds 0.25% (CON 0.15%). A level 100 character has 200 points, and 100 is probably the most you can put in one.",
+  "attributes": "Points you spend on your character. STR: Physical AP. INT: Magic AP. DEF: Physical DP. RES: Magic DP. CON: HP and HP Regeneration. MEN: MP and MP Regeneration. Each point adds 0.25% (CON 0.15%), and the last point gives as much as the first. A level 100 character has 200 points, with at most 100 in one attribute.",
   "armor-type": "Your armor type gives bonuses and penalties. Heavy: more defense and HP, but 30% less Physical AP and 50% less Magic AP. Light: 15% more Physical AP. Robe: 30% more Magic AP. One heavier piece decides the type for your whole outfit.",
   "grade": "The Grades of all your gear added up, without the bag. Higher Grade gear of the same type has higher base stats.",
   "enhancement": "Raises the item's base stats: +3 adds 24%, +4 already adds 86%, +10 adds 475%. It also strengthens the Power Stones in the item. The values for +11 to +15 are not known.",
@@ -380,20 +347,16 @@ window.QUINFALL_DATA.guide = {
   {
    "id": "hp-regeneration",
    "name": "HP Regeneration",
-   "text": "Restores HP over time. It grows with your maximum HP, but the exact rule is not published.",
-   "source": "Patch v1.0.0.30",
-   "url": "https://store.steampowered.com/news/app/2294660/view/690884077303104781",
-   "date": "2026-05-26",
-   "unknown": true
+   "text": "Restores HP over time. You start with 10. Gear, Power Stones and sets add to it, and each CON point adds 0.0025% of your maximum HP.",
+   "source": "Measured in game, v1.6.0.1",
+   "date": "2027-01-01"
   },
   {
    "id": "mp-regeneration",
    "name": "MP Regeneration",
-   "text": "Restores MP over time. It grows with your maximum MP, but the exact rule is not published.",
-   "source": "Patch v1.0.0.30",
-   "url": "https://store.steampowered.com/news/app/2294660/view/690884077303104781",
-   "date": "2026-05-26",
-   "unknown": true
+   "text": "Restores MP over time. You start with 5. Gear, Power Stones and sets add to it, and each MEN point adds 0.0025% of your maximum MP.",
+   "source": "Measured in game, v1.6.0.1",
+   "date": "2027-01-01"
   },
   {
    "id": "accuracy",
@@ -426,8 +389,9 @@ window.QUINFALL_DATA.guide = {
   {
    "id": "attributes",
    "name": "Attributes",
-   "text": "Points you spend on your character. STR: Physical AP. INT: Magic AP. DEF: Physical DP. RES: Magic DP. CON: HP. MEN: MP. Each point adds 0.25% (CON 0.15%). A level 100 character has 200 points, and 100 is probably the most you can put in one.",
-   "source": "In-game data, v1.6.0.1"
+   "text": "Points you spend on your character. STR: Physical AP. INT: Magic AP. DEF: Physical DP. RES: Magic DP. CON: HP and HP Regeneration. MEN: MP and MP Regeneration. Each point adds 0.25% (CON 0.15%), and the last point gives as much as the first. A level 100 character has 200 points, with at most 100 in one attribute.",
+   "source": "Measured in game, v1.6.0.1",
+   "date": "2027-01-01"
   },
   {
    "id": "armor-type",
@@ -591,15 +555,15 @@ window.QUINFALL_DATA.guide = {
   ]
  ],
  "planner": [
-  "HP and MP Regeneration show too low. The part that comes from your maximum HP and MP was never published.",
-  "The HP, MP and critical chance you have without gear are estimates from one level 100 character, so yours can differ slightly.",
+  "The +2% critical chance some characters have under Character Bonuses is not counted. Add it under Manual bonuses if yours is active.",
   "Everything is worked out for level 100. Lower levels are not supported yet.",
   "Enhancement stops at +10. Levels +11 to +15 exist in the game, but their values are not known.",
   "Evasion Power Stones add nothing, because their value is not known. Stones marked \"calculated\" are worked out from another tier.",
   "Rank 25 skill numbers are calculated from the gain per point, not read in the game.",
   "Skill damage leaves out the enemy's defense, critical hits and Skill Stones, so it is not the number you will see in a fight.",
   "Buffs from skills and passives are not added to your stats. Use Manual bonuses for those.",
-  "How several foods add up is not confirmed."
+  "How several foods add up is not confirmed.",
+  "Armor Weight is known for only some pieces. It does not change your armor type, because only the heaviest piece decides that."
  ],
  "subclasses": {
   "Iron-Warden": "Tank. Keeps monsters on you and gains defense as your health drops.",

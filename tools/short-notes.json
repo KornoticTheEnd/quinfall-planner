@@ -42,34 +42,10 @@
   "grade": "The Grades of all your gear added up, without the bag. Higher Grade gear of the same type has higher base stats."
  },
  "statProblems": {
-  "hp-regeneration": [
-   [
-    "analysis",
-    "The planner shows too little. The part that comes from maximum HP was never published."
-   ]
-  ],
-  "mp-regeneration": [
-   [
-    "analysis",
-    "The planner shows too little. The part that comes from maximum MP was never published."
-   ]
-  ],
-  "hp": [
-   [
-    "analysis",
-    "The character's own base HP is an estimate from one level 100 character."
-   ]
-  ],
-  "mp": [
-   [
-    "analysis",
-    "The character's own base MP is an estimate from one level 100 character."
-   ]
-  ],
   "critical-hit-chance": [
    [
     "analysis",
-    "The 7% you start with is an estimate from one level 100 character."
+    "Some characters have a +2% critical chance under Character Bonuses. It is not counted here. Add it under Manual bonuses if yours is active (measured 2027-01-01)."
    ]
   ]
  },
@@ -171,14 +147,19 @@
   "Playing a Hierophant healer? Its heals grow with maximum Mana, so MEN and Robe armor matter more than INT."
  ],
  "planner": [
-  "HP and MP Regeneration show too low. The part that comes from your maximum HP and MP was never published.",
-  "The HP, MP and critical chance you have without gear are estimates from one level 100 character, so yours can differ slightly.",
+  "The +2% critical chance some characters have under Character Bonuses is not counted. Add it under Manual bonuses if yours is active.",
   "Everything is worked out for level 100. Lower levels are not supported yet.",
   "Enhancement stops at +10. Levels +11 to +15 exist in the game, but their values are not known.",
   "Evasion Power Stones add nothing, because their value is not known. Stones marked \"calculated\" are worked out from another tier.",
   "Rank 25 skill numbers are calculated from the gain per point, not read in the game.",
   "Skill damage leaves out the enemy's defense, critical hits and Skill Stones, so it is not the number you will see in a fight.",
   "Buffs from skills and passives are not added to your stats. Use Manual bonuses for those.",
-  "How several foods add up is not confirmed."
- ]
+  "How several foods add up is not confirmed.",
+  "Armor Weight is known for only some pieces. It does not change your armor type, because only the heaviest piece decides that."
+ ],
+ "termTexts": {
+  "hp-regeneration": "Restores HP over time. You start with 10. Gear, Power Stones and sets add to it, and each CON point adds 0.0025% of your maximum HP.",
+  "mp-regeneration": "Restores MP over time. You start with 5. Gear, Power Stones and sets add to it, and each MEN point adds 0.0025% of your maximum MP.",
+  "attributes": "Points you spend on your character. STR: Physical AP. INT: Magic AP. DEF: Physical DP. RES: Magic DP. CON: HP and HP Regeneration. MEN: MP and MP Regeneration. Each point adds 0.25% (CON 0.15%), and the last point gives as much as the first. A level 100 character has 200 points, with at most 100 in one attribute."
+ }
 }

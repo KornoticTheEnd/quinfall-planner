@@ -232,7 +232,7 @@
   }
   function statPanel(r) {
     const c = store.current, other = store.saved.find(b => b.name === store.compare), cmp = other && E.compute(D, other).totals;
-    const total = id => r.totals[id] || { value: 0, sources: [], flat: 0, pct: 0, armor: 0 }, shown = id => fmt(id, Math.round(total(id).value));
+    const total = id => r.totals[id] || { value: 0, sources: [], flat: 0, pct: 0, armor: 0 }, /* rounded down like the game */ shown = id => fmt(id, Math.floor(total(id).value));
     const delta = id => { const d = cmp ? Math.round((total(id).value - ((cmp[id] || {}).value || 0)) * 10) / 10 : 0; return d ? h('span', { class: 'delta ' + (d > 0 ? 'up' : 'down') }, fmt(id, Math.abs(d) >= 10 ? Math.round(d) : d, true) + ' ') : null; };
     const open = id => ({ 'aria-expanded': String(ui.stat === id), onclick: () => { ui.stat = ui.stat === id ? null : id; render(); } });
     const line = id => { const el = statLine(id); return el && tip(el, () => id === 'armor-weight' ? armorTip(r.armorType) : statTip(id)); };
@@ -245,7 +245,8 @@
       store.saved.length > 0 && select('Compare with', [['', 'Compare with a saved build'], ...store.saved.map(b => [b.name, 'Compared with ' + b.name])], store.compare, v => { store.compare = v; save(); render(); }),
       rule(), h('h3', {}, 'Combat'), h('div', { class: 'frame sheet' }, [...SHEET, ...(extra.length ? [[extra, []]] : [])].map(([a, b]) => h('div', { class: 'pair' }, h('div', {}, a.map(line)), h('div', {}, b.map(line))))),
       t ? h('div', { class: 'frame breakdown' }, h('div', { class: 'gold' }, 'What makes up ' + statDef(ui.stat).name), G.plain[ui.stat] && h('p', { class: 'small muted' }, G.plain[ui.stat]),
-        t.sources.length ? grouped(t.sources).map(x => h('div', { class: 'src' }, h('span', {}, x.label + (x.n > 1 ? ` \u00d7 ${x.n}` : '')), h('span', {}, fmt(x.stat, x.value, true)))) : h('div', { class: 'muted' }, ui.stat === 'armor-weight' ? 'Armor weight per item is not recorded yet.' : 'Nothing in this build adds to it.'),
+        t.sources.length ? grouped(t.sources).map(x => h('div', { class: 'src' }, h('span', {}, x.label + (x.n > 1 ? ` \u00d7 ${x.n}` : '')), h('span', {}, fmt(x.stat, x.value, true)))) : h('div', { class: 'muted' }, 'Nothing in this build adds to it.'),
+        ui.stat === 'armor-weight' && r.noWeight.length > 0 && h('p', { class: 'small muted' }, 'Weight not read in the game yet: ' + r.noWeight.join(', ') + '.'),
         (t.pct || t.armor) ? h('div', { class: 'src calc' }, h('span', {}, `${fmtNum(t.flat)} \u00d7 ${fmtNum(1 + t.pct / 100)}${t.armor ? ' \u00d7 ' + fmtNum(1 + t.armor / 100) : ''}`), h('span', {}, fmt(ui.stat, t.raw))) : null,
         t.capped && h('div', { class: 'src' }, h('span', {}, 'Capped. Before the cap'), h('span', {}, fmt(ui.stat, t.raw))), problems(knownOf('stat', ui.stat))) : h('p', { class: 'small muted center' }, 'Hover a stat to read what it does. Select it to see what it is made of.'),
       rule(), h('h3', {}, 'Stats'), h('div', { class: 'center serif ' + (budget && spent > budget ? 'need' : '') }, budget ? `Unused Stat Points: ${budget - spent}` : `Stat points used: ${spent}`),
@@ -258,7 +259,7 @@
   /* Tiers of the same food replace each other. */
   const foodLine = x => x.name.replace(/\s*\[Tier \d+\]$/, '');
   function buildView() {
-    const c = store.current, r = E.compute(D, c), val = id => fmtNum(Math.round((r.totals[id] || { value: 0 }).value));
+    const c = store.current, r = E.compute(D, c), val = id => fmtNum(Math.floor((r.totals[id] || { value: 0 }).value));
     const chosen = Object.keys(c.skills).map(id => D.skillsById.get(id)).filter(Boolean), slot = D.slotsById.get(ui.slot);
     const foot = (n, a, b) => h('div', {}, h('div', { class: 'serif muted' }, n), h('div', {}, 'AP: ', h('strong', {}, val(a))), h('div', {}, 'DP: ', h('strong', {}, val(b))));
     return h('div', { class: 'build' }, statPanel(r),

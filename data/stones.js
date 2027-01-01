@@ -419,7 +419,13 @@ window.QUINFALL_DATA.stones = [
     "date": "2027-01-01"
    }
   ],
-  "icon": "icons/stone-power-critical-chance-t1.png"
+  "icon": "icons/stone-power-critical-chance-t1.png",
+  "exact": {
+   "critical-hit-chance": 0.95
+  },
+  "notes": [
+   "The tooltip shows 1%, but the measured character totals only fit about 0.95%, so the planner counts 0.95% (measured 2027-01-01)."
+  ]
  },
  {
   "id": "power-critical-chance-t2",

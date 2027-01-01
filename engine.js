@@ -10,6 +10,7 @@
       attributes: (data.stats && data.stats.attributes) || [], base: (data.stats && data.stats.base) || [],
       formulas: (data.stats && data.stats.formulas) || [],
       armor: (data.stats && data.stats.armorTypeBonuses) || { values: {} }, crit: (data.stats && data.stats.weaponBaseCritMultiplier) || { values: {} },
+      weight: ((data.stats && data.stats.armorWeight) || {}).values || {},
       plus: ((data.stats && data.stats.enhancement) || {}).bonusMultiplier || {},
       slots: data.slots || [], weapons: data.weapons || [], skills: data.skills || [],
       items: data.items || [], sets: data.sets || [], stones: data.stones || [], consumables: data.consumables || []
@@ -70,7 +71,7 @@
   }
   function stoneStats(d, stone, plus) {
     const mult = plus ? num(d.plus[plus]) || 0 : 0, out = {};
-    for (const [k, v] of Object.entries(stone.stats || {})) if (num(v) !== null) out[k] = v * (1 + mult / 3);
+    for (const [k, v] of Object.entries(Object.assign({}, stone.stats, stone.exact))) if (num(v) !== null) out[k] = v * (1 + mult / 3);
     return out;
   }
 
@@ -81,11 +82,11 @@
     const addAll = (stats, label, kind, status, pool) => { for (const [k, v] of Object.entries(stats || {})) add(k, v, label, kind, status, pool); };
 
     const base = d.base.filter(r => r.level <= build.level && Object.values(r.stats || {}).some(v => num(v) !== null)).sort((a, b) => b.level - a.level)[0];
-    if (base) { addAll(base.stats, base.label || 'Character level ' + base.level, 'base', base.status); if (base.note) warnings.push(base.note); }
+    if (base) { addAll(base.stats, base.label || 'Character level ' + base.level, 'base', base.status); if (base.note && base.status !== 'verified') warnings.push(base.note); }
     else warnings.push("A character's own base HP, MP and crit chance are not known yet, so the game shows slightly more of those.");
     addAll(build.attrs, 'Attribute points', 'points');
 
-    const pieces = new Map(), worn = new Set(), weapon = mainWeapon(d, build);
+    const noWeight = [], pieces = new Map(), worn = new Set(), weapon = mainWeapon(d, build);
     for (const slot of d.slots) {
       const g = build.gear[slot.id], item = g && d.itemsById.get(g.item);
       if (!item || !fits(d, slot, item)) continue;
@@ -93,13 +94,21 @@
       const s = itemStats(d, item, g);
       if (!s.known) warnings.push(`The bonus for +${g.plus} is not recorded. ${item.name} counts as +0.`);
       addAll(s.stats, item.name + (g.plus && s.known ? ' +' + g.plus : ''), 'gear', item.status);
-      if (item.armorType) worn.add(item.armorType);
+      if (item.armorType) {
+        worn.add(item.armorType);
+        const w = num((d.weight[item.type] || {})[item.armorType]);
+        if (w !== null) add('armor-weight', w, item.name, 'gear', item.status); else noWeight.push(item.name);
+      }
       if (item.grade && slot.id !== 'bag') add('grade', num(g.grade) === null ? item.grade : g.grade, item.name, 'gear', item.status);
       if (takes(slot, item)) for (const id of g.stones || []) { const st = id && d.stonesById.get(id); if (!st) continue; if (!Object.keys(st.stats || {}).length) warnings.push(`${st.name} has no recorded value, so it adds nothing.`); addAll(stoneStats(d, st, g.plus), `${st.name} (${slot.name})`, 'stone', st.status); }
       if (g.set && takes(slot, item)) pieces.set(g.set, (pieces.get(g.set) || 0) + 1);
     }
 
-    if (weapon && num(d.crit.values[weapon]) !== null) add('critical-damage-multiplier', d.crit.values[weapon], (d.weaponsById.get(weapon) || { name: weapon }).name + ' base', 'weapon', d.crit.status);
+    if (weapon && num(d.crit.values[weapon]) !== null) {
+      /* The weapon replaces the bare-handed value, it does not add to it. */
+      for (let i = contrib.length - 1; i >= 0; i--) if (contrib[i].kind === 'base' && contrib[i].stat === 'critical-damage-multiplier') contrib.splice(i, 1);
+      add('critical-damage-multiplier', d.crit.values[weapon], (d.weaponsById.get(weapon) || { name: weapon }).name + ' base', 'weapon', d.crit.status);
+    }
 
     const armorType = ['heavy', 'light', 'robe'].find(t => worn.has(t)) || null;
     if (armorType) {
@@ -150,14 +159,17 @@
 
     const totals = {}, sum = (f) => contrib.filter(f).reduce((n, c) => n + c.value, 0);
     const ids = new Set([...d.stats.map(s => s.id), ...d.attributes.map(a => a.id), ...contrib.map(c => c.stat)]);
-    for (const id of ids) {
+    /* CON and MEN regeneration is a share of the final maximum HP or MP, so those totals come first. */
+    const late = new Set(d.stats.filter(s => s.fromMax).map(s => s.adds)), order = [...[...ids].filter(x => !late.has(x)), ...[...ids].filter(x => late.has(x))];
+    for (const id of order) {
+      for (const s of d.stats) if (s.fromMax && s.adds === id) for (const c of contrib.filter(x => x.stat === s.id)) add(id, c.value / 100 * totals[s.fromMax].value, c.label + ' share of maximum ' + d.statsById.get(s.fromMax).name, c.kind, c.status);
       const def = d.statsById.get(id), scalers = new Set(d.stats.filter(s => s.scales === id).map(s => s.id));
       const flat = sum(c => c.stat === id && c.pool === 'add'), pct = sum(c => scalers.has(c.stat) && c.pool === 'add'), armor = sum(c => scalers.has(c.stat) && c.pool === 'armor');
       const raw = Math.round(flat * (1 + pct / 100) * (1 + armor / 100) * 1e4) / 1e4, cap = def ? num(def.cap) : null;
       const value = cap !== null && raw > cap ? cap : raw;
       totals[id] = { value, raw, flat, pct, armor, capped: raw !== value, sources: contrib.filter(c => c.stat === id || scalers.has(c.stat)) };
     }
-    return { totals, sets, notes, warnings: [...new Set(warnings)], weapon, armorType };
+    return { totals, noWeight, sets, notes, warnings: [...new Set(warnings)], weapon, armorType };
   }
 
   /* Skill text and cost at any rank. Ranks 1 and 25 use the recorded text, others use the recorded gain per point. */

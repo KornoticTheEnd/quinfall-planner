@@ -109,7 +109,7 @@ window.QUINFALL_DATA.sets = [
     "condition": null
    }
   ],
-  "status": "conflicting",
+  "status": "verified",
   "sources": [
    {
     "type": "ingame",
@@ -117,20 +117,8 @@ window.QUINFALL_DATA.sets = [
     "date": "2027-01-01"
    }
   ],
-  "conflicts": [
-   {
-    "field": "bonuses.2",
-    "values": [
-     {
-      "value": "HP Regeneration 20",
-      "source": "In-game tooltip 2027-01-01"
-     },
-     {
-      "value": "HP Regeneration 50",
-      "source": "Patch v1.0.0.29 (2026-05-25)"
-     }
-    ]
-   }
+  "notes": [
+   "The 2-piece bonus really gives 20 HP Regeneration: taking the second piece off lowered the character from 50 to 30. Patch v1.0.0.29 says 50, which is wrong for the current version."
   ]
  },
  {
