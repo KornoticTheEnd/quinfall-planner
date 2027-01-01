@@ -497,4 +497,21 @@
     $('view').replaceChildren(TABS[ui.tab][1]());
   }
   render();
+
+  /* Online only: when a newer version is out, load it. Phones often reopen an old page from memory, so this also runs on return. The build is already saved. */
+  const mine = (document.querySelector('meta[name=version]') || {}).content;
+  if (mine) $('version').textContent = 'Version ' + mine + '.';
+  async function checkVersion() {
+    if (!mine || !/^http/.test(location.protocol) || $('dialog').open) return;
+    try {
+      const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }), latest = r.ok ? (await r.text()).trim() : '';
+      if (!/^[0-9a-f]{8}$/.test(latest) || latest === mine || sessionStorage.getItem('quinfall-tried') === latest) return;
+      sessionStorage.setItem('quinfall-tried', latest);
+      await fetch(location.pathname, { cache: 'reload' });
+      location.reload();
+    } catch (e) { /* offline: keep the page as it is */ }
+  }
+  checkVersion();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+  addEventListener('pageshow', e => { if (e.persisted) checkVersion(); });
 })();
