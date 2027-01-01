@@ -132,7 +132,7 @@ dialog{background:linear-gradient(160deg,#1b130d,#0d0906);color:var(--text);bord
 .picklist{display:grid;gap:2px;max-height:55vh;overflow:auto;padding:3px;margin-top:10px}.picklist button{display:flex;gap:10px;align-items:center;text-align:left;width:100%}.diffs{text-align:right;white-space:nowrap}.picklist .slot{display:flex;gap:6px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2b1f12;border:1px solid var(--gold);color:var(--strong);padding:8px 16px;opacity:0;pointer-events:none;transition:opacity .15s}#toast.show{opacity:1}
 
-@media(max-width:1280px){.build{grid-template-columns:repeat(2,minmax(0,1fr))}.build>:last-child{grid-column:1/-1}.weapons{grid-template-columns:repeat(5,minmax(0,1fr))}.skillpage{grid-template-columns:minmax(0,1fr)}.detail{position:static;max-height:none}.detail .ranks{grid-template-columns:1fr 1fr}}
+@media(max-width:1280px){.build{grid-template-columns:repeat(2,minmax(0,1fr))}.build>:nth-child(3){grid-column:1/-1}.weapons{grid-template-columns:repeat(5,minmax(0,1fr))}.skillpage{grid-template-columns:minmax(0,1fr)}.detail{position:static;max-height:none}.detail .ranks{grid-template-columns:1fr 1fr}}
 @media(max-width:820px){main{padding:12px 10px 40px}.build{grid-template-columns:minmax(0,1fr)}.build-tools{margin-left:0}#tabs{width:100%}#tabs button{flex:1;min-width:0}.weapons{grid-template-columns:repeat(2,minmax(0,1fr))}.tree2{grid-template-columns:minmax(0,1fr)}.mid{order:-1;flex-direction:row;justify-content:center;padding:4px 0 14px}.emblem{display:none}.r .srow{flex-direction:row}.r .sk{flex-direction:row;text-align:left}.side+.mid+.side{margin-top:14px}.editor,.ranks,.detail .ranks{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .food{display:grid;gap:8px}.food label{display:flex;gap:9px;align-items:center;cursor:pointer}.food .ico{width:36px;height:36px}.hits{margin-top:6px;border-top:1px solid var(--line);padding-top:6px;font-size:13px}
@@ -153,3 +153,4 @@ dialog{background:linear-gradient(160deg,#1b130d,#0d0906);color:var(--text);bord
 @media(max-width:600px){.nowrap{white-space:normal}}
 footer{padding:0 16px 24px}
 .build>.bugs{grid-column:1/-1}.buglist{display:grid;gap:4px}
+@media(max-width:600px){#tabs{flex-wrap:wrap}#tabs button{min-width:0;flex:1 1 30%;padding:5px 6px}}

@@ -449,7 +449,23 @@
         h('div', { class: 'legend small' }, [['official', 'from the developers'], ['player', 'reported by players, not confirmed'], ['tooltip', 'the text contradicts itself'], ['analysis', 'not clear from any source']].map(([k, t]) => h('span', {}, h('span', { class: 'k ' + k }, KIND[k]), ' ' + t))),
         problemGrid()]));
   }
-  const TABS = { start: ['Start Here', startView], build: ['Build', buildView], skills: ['Skills', skillsView], sets: ['Sets', setsView], data: ['Data', dataView] };
+  /* The worker guide is kept as simple Markdown in tools/workers-guide.md. */
+  const isoDays = t => t.replace(/\b\d{4}-\d\d-\d\d\b/g, d => day(d).replace(/ /g, '\u00a0'));
+  const inline = t => t.split(/(\*\*.+?\*\*|\[[^\]]+\]\(https:[^)\s]+\))/).map(p => {
+    const link = /^\[([^\]]+)\]\((https:[^)]+)\)$/.exec(p);
+    return link ? h('a', { href: link[2], target: '_blank', rel: 'noopener noreferrer' }, link[1]) : /^\*\*/.test(p) ? h('b', {}, isoDays(p.slice(2, -2))) : isoDays(p);
+  });
+  function blocks(text) {
+    return text.trim().split(/\n\n+/).map(b => {
+      const lines = b.split('\n'), cells = l => l.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      if (b[0] === '|') return h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, cells(lines[0]).map(c => h('th', {}, c)))), h('tbody', {}, lines.slice(2).map(l => h('tr', {}, cells(l).map(c => h('td', {}, inline(c))))))));
+      if (/^- /.test(b)) return h('ul', { class: 'plain buglist' }, lines.map(l => h('li', {}, inline(l.slice(2)))));
+      if (/^1\. /.test(b)) return h('ol', { class: 'steps' }, lines.map(l => h('li', {}, inline(l.replace(/^\d+\. /, '')))));
+      return h('p', {}, inline(b));
+    });
+  }
+  const workersView = () => h('div', { class: 'start' }, ((RAW.workers || {}).text || '').split(/^## /m).filter(Boolean).map(s => { const n = s.indexOf('\n'); return win(s.slice(0, n), blocks(s.slice(n))); }));
+  const TABS = { start: ['Start Here', startView], build: ['Build', buildView], skills: ['Skills', skillsView], sets: ['Sets', setsView], workers: ['Workers', workersView], data: ['Data', dataView] };
   function go(t) { ui.tab = t; render(); scrollTo(0, 0); }
   function codeDialog() {
     const area = h('textarea', { 'aria-label': 'Build code' }); area.value = E.encode(store.current);

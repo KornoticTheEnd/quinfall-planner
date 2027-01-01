@@ -2,7 +2,7 @@
    node tools/update-data.js <folder with json files> */
 const fs = require('fs'), path = require('path');
 const src = process.argv[2], out = path.join(__dirname, '..', 'data');
-const KINDS = { meta: {}, stats: { stats: [], attributes: [], base: [], formulas: [] }, slots: [], weapons: [], skills: [], items: [], sets: [], stones: [], consumables: [], guide: {} };
+const KINDS = { meta: {}, stats: { stats: [], attributes: [], base: [], formulas: [] }, slots: [], weapons: [], skills: [], items: [], sets: [], stones: [], consumables: [], guide: {}, workers: {} };
 const data = {}, problems = [];
 for (const [k, empty] of Object.entries(KINDS)) {
   const f = path.join(src, k + '.json');
@@ -70,6 +70,7 @@ for (const x of [...data.skills, ...data.sets]) {
 }
 /* Sources keep "player" but not who it was. */
 const clean = v => v.replace(/(Steam forum), \w+$/, '$1, player').replace(/(Discord), (?:player )?(?!update|several|player|developer)[A-Za-z]\w*(, \d{4}|$)/, '$1, player$2').replace(/developer \w+ in #\S+/, 'developer');
+data.workers = { text: fs.readFileSync(path.join(__dirname, 'workers-guide.md'), 'utf8') };
 fs.mkdirSync(out, { recursive: true });
 for (const k of Object.keys(KINDS)) fs.writeFileSync(path.join(out, k + '.js'), `window.QUINFALL_DATA.${k} = ${JSON.stringify(data[k], (key, v) => typeof v === 'string' ? clean(v) : v, 1)};\n`);
 console.log(Object.keys(KINDS).map(k => `${k}: ${Array.isArray(data[k]) ? data[k].length : 'ok'}`).join(', '));
