@@ -30,6 +30,9 @@
     try { store.current = E.decode(decodeURIComponent(location.hash)); } catch (e) { setTimeout(() => toast(e.message)); }
     history.replaceState(null, '', location.pathname + location.search);
   }
+  /* Older builds can hold the same stone type twice in one item, which the game does not allow. */
+  const fixStones = b => { const n = E.dropRepeats(b); if (n) setTimeout(() => toast(`Removed ${n} repeated Power Stone${n > 1 ? 's' : ''}. An item holds only one of each type.`), 50); return b; };
+  store.saved.forEach(E.dropRepeats); fixStones(store.current);
   const ui = { tab: Object.keys(store.current.gear).length || Object.keys(store.current.skills).length || store.saved.length ? 'build' : 'start', open: new Set(), showZero: false, skill: { q: '', weapon: '' }, slot: null, sets: { q: '', rarity: '' } };
   let storageOk = true;
   function save() {
@@ -206,7 +209,7 @@
         item.perGrade && h('div', { class: 'fields' }, numField('Grade', gradeOf(item, g), v => upd(x => { x.grade = Math.min(E.MAX_GRADE, Math.max(E.MIN_GRADE, Math.floor(v))); }), { min: E.MIN_GRADE, max: E.MAX_GRADE }),
           item.type !== 'bag' && h('label', {}, 'Enhancement', select('Enhancement', [[0, '+0'], ...plus.map(p => [p, '+' + p])], g.plus, v => upd(x => { x.plus = +v; })))),
         socket && h('label', { class: 'field' }, 'Talisman', select('Talisman', [['', 'No talisman'], ...D.sets.map(x => [x.id, x.name])], g.set || '', v => upd(x => { x.set = v || null; }))),
-        stoned && stones.length > 0 && [0, 1, 2].map(n => h('label', { class: 'field' }, 'Power Stone ' + (n + 1), select('Power Stone ' + (n + 1), [['', 'Empty'], ...stones.map(x => [x.id, stoneName(x)])], g.stones[n] || '', v => upd(x => { x.stones[n] = v || null; })))),
+        stoned && stones.length > 0 && [0, 1, 2].map(n => h('label', { class: 'field' }, 'Power Stone ' + (n + 1), select('Power Stone ' + (n + 1), [['', 'Empty'], ...stones.filter(x => !g.stones.some((y, i) => i !== n && y && E.stoneType(y) === E.stoneType(x.id))).map(x => [x.id, stoneName(x)])], g.stones[n] || '', v => upd(x => { x.stones[n] = v || null; })))),
         h('div', { class: 'filters' }, h('button', { onclick: () => pickItem(slot) }, 'Change item'), h('button', { onclick: () => change(c => { delete c.gear[slot.id]; }) }, 'Remove'),
           stoned && h('button', { onclick: () => { const st = [...g.stones]; everywhere((x, s) => { if (E.takes(s, itemAt(s.id))) x.stones = [...st]; }); toast('Power Stones copied to all gear'); } }, 'Copy stones to all gear'),
           item.perGrade && item.type !== 'bag' && h('button', { onclick: () => { const p = g.plus; everywhere((x, s) => { if (s.id !== 'bag') x.plus = p; }); toast(`All gear set to +${p}`); } }, 'Set all gear to this +'),
@@ -526,7 +529,7 @@
     const steps = [
       win('1. Attributes', [r.attrs.map(a => row(`${a.attribute.name}: ${a.points} points`, a.gain < .5 ? 'Left over. Adds little to this goal, so it goes where it still helps you.' : listStats(Object.fromEntries(Object.entries(a.attribute.perPoint).filter(([k]) => /^[a-z]+(-[a-z]+)?-percent$/.test(k) && !/regeneration/.test(k)).map(([k, v]) => [k, v * a.points]))), a.gain)), h('p', { class: 'small muted' }, 'You have 200 points at level 100. Steps of 10 are compared.')]),
       win('2. Sets', [r.sets.map(x => tip(row(`${x.set.name}: ${x.count} pieces`, (x.set.bonuses || []).filter(b => b.pieces <= x.count).map(b => listStats(b.stats)).join(', '), x.gain), () => [h('div', { class: 'setname' }, x.set.name + ' Set'), bonusRows(x.set, x.count)])), h('p', { class: 'small muted' }, 'A Talisman puts a piece into a set. It does not matter which pieces you use.')]),
-      win('3. Power Stones', [r.stones.map(x => row(`${x.count} \u00d7 ${stoneShort(x.stone)} ${x.stone.tier}`, listStats(x.stone.stats) + ' each, before the + level of the item' + (x.stone.status === 'unverified' ? ' (calculated from another tier)' : ''), x.gain)), h('p', { class: 'small muted' }, 'Every piece holds 3.' + (r.stones.length > 1 ? ' Open the result in Build to see which stone goes where.' : ''))]),
+      win('3. Power Stones', [r.stones.map(x => row(`${x.count} \u00d7 ${stoneShort(x.stone)} ${x.stone.tier}`, listStats(x.stone.stats) + ' each, before the + level of the item' + (x.stone.status === 'unverified' ? ' (calculated from another tier)' : ''), x.gain)), h('p', { class: 'small muted' }, 'A piece holds 3 stones, and only one of each type. ' + (r.stones.every(x => x.count === r.pieces) ? 'Put these three in every piece.' : 'Open the result in Build to see which stone goes where.'))]),
       win('4. Power Cards', [r.cards.map(x => row(x.card.name, listStats(x.card.stats), x.gain)), h('p', { class: 'small muted' }, 'These are the best ones we have seen. Use a lower tier of the same card until you find them.')]),
       win('5. Armor type', [h('div', { class: 'orow' }, h('div', { class: 'grow' }, h('div', { class: 'serif' }, r.armorType ? cap(r.armorType) : 'None'), h('div', { class: 'small muted' }, keep ? 'From the armor you wear now. Choose "New level 100 gear" to compare armor types.' : mixed ? r.outfit.map((t, i) => `${slotNames[i]}: ${cap(t)}`).join(', ') : armorSub))),
         r.rival && h('p', { class: 'small muted' }, `${cap(r.rival.type)} is next best, with ${r.rival.less < .5 ? 'almost the same' : fmtNum(Math.round(r.rival.less)) + '% less'} ${unit}.`)])];
@@ -579,7 +582,7 @@
       h('button', { onclick: buildsDialog }, `Builds (${store.saved.length})`), h('button', { onclick: codeDialog }, 'Share code'));
   }
   /* Replacing the build on screen keeps the old one, so nothing unsaved is lost by a wrong click. */
-  function swap(next) { ui.previous = store.current; ui.undo = null; if (ui.tab !== 'skills') ui.tab = 'build'; change(() => { store.current = next; }); }
+  function swap(next) { ui.previous = store.current; ui.undo = null; if (ui.tab !== 'skills') ui.tab = 'build'; change(() => { store.current = fixStones(next); }); }
   function buildsDialog() {
     dialog('Your builds', store.saved.length ? h('div', { class: 'picklist' }, store.saved.map(b => h('div', { class: 'slot' }, h('button', { class: 'grow', onclick: () => { $('dialog').close(); swap(E.cleanBuild(b)); toast('Loaded ' + b.name); } }, b.name),
       h('button', { style: 'width:auto', onclick: () => { ui.deleted = b; store.saved = store.saved.filter(x => x !== b); save(); render(); buildsDialog(); } }, 'Delete')))) : h('p', { class: 'muted' }, 'No saved builds yet. Name your build at the top and select Save.'),

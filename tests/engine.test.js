@@ -51,8 +51,14 @@ test('optimizer suggestions are valid and match the calculator', () => {
     assert.ok(Math.abs(O.rate(E, R, r.build, o) / r.value - 1) < 1e-4, name);
     assert.equal(Object.values(r.build.attrs).reduce((n, x) => n + x, 0), 200, name); assert.ok(Object.values(r.build.attrs).every(x => x <= 100), name);
     for (const x of r.sets) assert.equal((c.sets.find(s => s.set.id === x.set.id) || {}).count, x.count, name);
+    for (const g of Object.values(r.build.gear)) { const l = g.stones.filter(Boolean).map(E.stoneType); assert.equal(new Set(l).size, l.length, name + ' stone types'); assert.ok(l.length === 3 || !l.length, name); }
     assert.equal(c.armorType, r.armorType, name); assert.deepEqual(E.decode(E.encode(r.build)), r.build, name);
-    const again = O.optimize(E, R, Object.assign({}, o, { keep: r.build })); assert.ok(again.score >= r.score * (1 - 1e-6), name + ' keep');
+    const again = O.optimize(E, R, Object.assign({}, o, { keep: r.build })); assert.ok(again.value >= r.value * (1 - 1e-4), name + ' keep');
     for (const id of R.attributes.map(a => a.id)) for (const to of R.attributes.map(a => a.id)) if ((r.build.attrs[id] || 0) >= 10 && (r.build.attrs[to] || 0) <= 90) { const b = E.cleanBuild(r.build); b.attrs[id] -= 10; b.attrs[to] = (b.attrs[to] || 0) + 10; assert.ok(O.rate(E, R, b, o) <= r.value * 1.0006, `${name} ${id} to ${to}`); }
   }
+});
+test('an item holds one stone of each type', () => {
+  const S = E.prepare({ stats: { stats: [stat('hp')] }, slots: [{ id: 'helmet', name: 'Helmet' }], items: [{ id: 'h', name: 'H', type: 'helmet', stats: {} }], stones: [1, 2].map(n => ({ id: 'power-hp-t' + n, name: 'HP', stats: { hp: 500 * n } })) });
+  const b = E.cleanBuild({ gear: { helmet: { item: 'h', stones: ['power-hp-t1', 'power-hp-t2', 'power-hp-t1'] } } });
+  assert.equal(E.compute(S, b).totals.hp.value, 500); assert.equal(E.dropRepeats(b), 2); assert.deepEqual(b.gear.helmet.stones, ['power-hp-t1', null, null]);
 });

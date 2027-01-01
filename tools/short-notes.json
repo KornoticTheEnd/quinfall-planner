@@ -161,6 +161,7 @@
  "termTexts": {
   "hp-regeneration": "Restores HP over time. You start with 10. Gear, Power Stones and sets add to it, and each CON point adds 0.0025% of your maximum HP.",
   "mp-regeneration": "Restores MP over time. You start with 5. Gear, Power Stones and sets add to it, and each MEN point adds 0.0025% of your maximum MP.",
-  "attributes": "Points you spend on your character. STR: Physical AP. INT: Magic AP. DEF: Physical DP. RES: Magic DP. CON: HP and HP Regeneration. MEN: MP and MP Regeneration. Each point adds 0.25% (CON 0.15%), and the last point gives as much as the first. A level 100 character has 200 points, with at most 100 in one attribute."
+  "attributes": "Points you spend on your character. STR: Physical AP. INT: Magic AP. DEF: Physical DP. RES: Magic DP. CON: HP and HP Regeneration. MEN: MP and MP Regeneration. Each point adds 0.25% (CON 0.15%), and the last point gives as much as the first. A level 100 character has 200 points, with at most 100 in one attribute.",
+  "power-stone": "Gems for your gear, 3 per item, each giving a fixed stat. An item holds only one of each type, so its three stones must be different. They come in Tiers 1 to 3. Combining stones of the same type gives a higher tier of that type."
  }
 }

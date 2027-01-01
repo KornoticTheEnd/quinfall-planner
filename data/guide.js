@@ -267,7 +267,7 @@ window.QUINFALL_DATA.guide = {
   "armor-type": "Your armor type gives bonuses and penalties. Heavy: more defense and HP, but 30% less Physical AP and 50% less Magic AP. Light: 15% more Physical AP. Robe: 30% more Magic AP. One heavier piece decides the type for your whole outfit.",
   "grade": "The Grades of all your gear added up, without the bag. Higher Grade gear of the same type has higher base stats.",
   "enhancement": "Raises the item's base stats: +3 adds 24%, +4 already adds 86%, +10 adds 475%. It also strengthens the Power Stones in the item. The values for +11 to +15 are not known.",
-  "power-stone": "Gems for your gear, 3 per item, each giving a fixed stat. They come in Tiers 1 to 3. Combining stones of the same type gives a higher tier of that type.",
+  "power-stone": "Gems for your gear, 3 per item, each giving a fixed stat. An item holds only one of each type, so its three stones must be different. They come in Tiers 1 to 3. Combining stones of the same type gives a higher tier of that type.",
   "skill-stone": "Stones for a skill, not for gear. They change that one skill, for example 8% more damage to creatures.",
   "talisman": "Each gear piece can hold 1 Talisman, which makes it count for a set. You get bonuses at 2, 3 and 4 pieces. Blue, purple and legendary pieces count the same.",
   "rank": "Each skill point you spend raises a skill by 1 rank, up to 25. You earn 1 point per weapon level, up to weapon level 100. The \"each added point\" line in the tooltip shows the gain.",
@@ -414,7 +414,7 @@ window.QUINFALL_DATA.guide = {
   {
    "id": "power-stone",
    "name": "Power Stones",
-   "text": "Gems for your gear, 3 per item, each giving a fixed stat. They come in Tiers 1 to 3. Combining stones of the same type gives a higher tier of that type.",
+   "text": "Gems for your gear, 3 per item, each giving a fixed stat. An item holds only one of each type, so its three stones must be different. They come in Tiers 1 to 3. Combining stones of the same type gives a higher tier of that type.",
    "source": "In-game data, v1.6.0.1 and Patch v1.5.0.2"
   },
   {

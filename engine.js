@@ -75,6 +75,16 @@
     return out;
   }
 
+  /* An item holds only one Power Stone of each type. Tiers of a type count as the same type. */
+  const stoneType = id => String(id || '').replace(/-t\d+$/, '');
+  const repeated = (stones, n) => !!stones[n] && stones.slice(0, n).some(x => stoneType(x) === stoneType(stones[n]));
+  /* Takes repeated stones out of a build, for builds made before this rule was known. Returns how many. */
+  function dropRepeats(build) {
+    let n = 0;
+    for (const g of Object.values(build.gear)) for (let i = g.stones.length - 1; i > 0; i--) if (repeated(g.stones, i)) { g.stones[i] = null; n++; }
+    return n;
+  }
+
   function compute(d, build) {
     const contrib = [], notes = [], warnings = [];
     /* pool "armor" multiplies after everything else has been added together. */
@@ -100,7 +110,7 @@
         if (w !== null) add('armor-weight', w, item.name, 'gear', item.status); else noWeight.push(item.name);
       }
       if (item.grade && slot.id !== 'bag') add('grade', num(g.grade) === null ? item.grade : g.grade, item.name, 'gear', item.status);
-      if (takes(slot, item)) for (const id of g.stones || []) { const st = id && d.stonesById.get(id); if (!st) continue; if (!Object.keys(st.stats || {}).length) warnings.push(`${st.name} has no recorded value, so it adds nothing.`); addAll(stoneStats(d, st, g.plus), `${st.name} (${slot.name})`, 'stone', st.status); }
+      if (takes(slot, item)) for (const [n, id] of (g.stones || []).entries()) { const st = id && d.stonesById.get(id); if (!st || repeated(g.stones, n)) continue; if (!Object.keys(st.stats || {}).length) warnings.push(`${st.name} has no recorded value, so it adds nothing.`); addAll(stoneStats(d, st, g.plus), `${st.name} (${slot.name})`, 'stone', st.status); }
       if (g.set && takes(slot, item)) pieces.set(g.set, (pieces.get(g.set) || 0) + 1);
     }
 
@@ -208,6 +218,6 @@
     } catch (e) { throw new Error('That build code is incomplete or damaged.'); }
   }
 
-  const api = { prepare, emptyBuild, cleanBuild, compute, fits, itemStats, stoneStats, mainWeapon, wrongOffhand, takes, gradeOf, rarityOf, MIN_GRADE, MAX_GRADE, otherSubclass, atRank, missingPrevious, encode, decode };
+  const api = { stoneType, dropRepeats, prepare, emptyBuild, cleanBuild, compute, fits, itemStats, stoneStats, mainWeapon, wrongOffhand, takes, gradeOf, rarityOf, MIN_GRADE, MAX_GRADE, otherSubclass, atRank, missingPrevious, encode, decode };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.QuinfallEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

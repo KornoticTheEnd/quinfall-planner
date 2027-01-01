@@ -53,25 +53,9 @@
     })(0, pieces, new Float64Array(SIZE), []);
     return out;
   }
-  /* weights: how strong a stone is in each place, strongest first. Kinds are placed in order. */
-  function stoneChoices(stones, weights, group) {
-    const out = [], units = Math.ceil(weights.length / group), pre = [0];
-    for (const w of weights) pre.push(pre[pre.length - 1] + w);
-    const base = stones.map(s => vec(Object.assign({}, s.stats, s.exact))), at = n => pre[Math.min(weights.length, n * group)];
-    (function go(i, from, v, pick) {
-      if (i === stones.length) { if (from === units) out.push({ v, pick }); return; }
-      for (let n = i === stones.length - 1 ? units - from : 0; n <= units - from; n++) {
-        const w = new Float64Array(v), m = at(from + n) - at(from);
-        if (n) for (let k = 0; k < SIZE; k++) w[k] += base[i][k] * m;
-        go(i + 1, from + n, w, [...pick, Math.min(weights.length, (from + n) * group) - Math.min(weights.length, from * group)]);
-      }
-    })(0, 0, new Float64Array(SIZE), []);
-    return out;
-  }
   /* The long lists are the same for every goal, so they are made once. */
   const cache = new Map();
   const once = (key, make) => { if (!cache.has(key)) cache.set(key, make()); return cache.get(key); };
-  const KINDS = { damage: ['ap', 'critical-chance'], tank: ['hp', 'physical-dp', 'magic-dp'], balanced: ['ap', 'critical-chance', 'hp', 'physical-dp', 'magic-dp'], mana: ['mp'], shield: ['hp'], regen: ['hp-regeneration', 'hp'], steal: ['ap', 'critical-chance'] };
   const ARMOR = ['helmet', 'armor', 'gauntlet', 'boots'], TYPES = ['robe', 'light', 'heavy'];
 
   /* o: { weapon, goal, grade, plus, tier, keep: build or null, defense } */
@@ -98,17 +82,18 @@
     if (keep) { fixed.push(vec(keep.extra)); for (const id of Object.keys(keep.food || {})) { const f = D.consumablesById.get(id); if (f) fixed.push(vec(f.stats)); } }
     const sockets = D.slots.filter(s => gear[s.id] ? E.takes(s, D.itemsById.get(gear[s.id].item)) : options[s.id]).map(s => s.id);
     const weight = id => { const p = gear[id] ? gear[id].plus : o.plus; return 1 + (p ? (D.plus[p] || 0) / 3 : 0); };
-    const places = sockets.flatMap(id => [0, 1, 2].map(n => ({ id, n, w: weight(id) }))).sort((a, b) => b.w - a.w);
     /* ---- choices ---- */
-    const kindList = KINDS[o.goal === 'healing' ? heal : o.goal].map(k => k === 'ap' ? (magic ? 'magic-ap' : 'physical-ap') : k);
-    const stones = kindList.map(k => D.stonesById.get(`power-${k}-${o.tier || 't1'}`)).filter(s => s && Object.keys(s.stats || {}).length);
+    /* A piece holds three stones of different types, so the choices are all mixes of three. */
+    const stones = [magic ? 'magic-ap' : 'physical-ap', 'critical-chance', 'hp', 'physical-dp', 'magic-dp', 'mp', 'hp-regeneration', 'mp-regeneration'].map(k => D.stonesById.get(`power-${k}-${o.tier || 't1'}`)).filter(s => s && Object.keys(s.stats || {}).length);
+    const one = stones.map(s => vec(Object.assign({}, s.stats, s.exact))), mixes = [], scaled = (v, m) => v.map(x => x * m), weights = sockets.map(weight), full = weights.reduce((n, w) => n + w, 0);
+    for (let a = 0; a < stones.length; a++) for (let b = a + 1; b < stones.length; b++) for (let c = b + 1; c < stones.length; c++) mixes.push({ v: sum([one[a], one[b], one[c]]), kinds: [a, b, c] });
     const best = new Map();
     for (const i of D.items.filter(x => x.type === 'power-card')) { const f = Object.keys(i.stats)[0], v = i.stats[f]; if (!best.has(f) || best.get(f).stats[f] < v) best.set(f, i); }
     const cards = [...best.values()], pairs = [];
     for (let a = 0; a < cards.length; a++) for (let b = a + 1; b < cards.length; b++) pairs.push({ v: sum([vec(cards[a].stats), vec(cards[b].stats)]), pick: [cards[a], cards[b]] });
     const attrs = once('a20', () => attributeChoices(D, 20)), attrsFine = () => once('a10', () => attributeChoices(D, 10)).out;
     const setsFine = () => once('f' + sockets.length, () => setChoices(D.sets, sockets.length, [4, 3, 2]));
-    const setList = o.goal === 'healing' && heal === 'regen' ? setsFine() : once('s' + sockets.length, () => setChoices(D.sets, sockets.length, [4, 3])), stoneList = stoneChoices(stones, places.map(p => p.w), stones.length > 3 ? 3 : 1);
+    const setList = o.goal === 'healing' && heal === 'regen' ? setsFine() : once('s' + sockets.length, () => setChoices(D.sets, sockets.length, [4, 3])), stoneList = mixes.map(m => ({ v: scaled(m.v, full), pick: sockets.map(() => m) }));
     /* ---- search: improve one part at a time until nothing changes, for each armor type. Coarse steps first, then fine steps for the best one ---- */
     const keptType = ['heavy', 'light', 'robe'].find(t => ARMOR.some(s => gear[s] && (D.itemsById.get(gear[s].item) || {}).armorType === t));
     const types = keep ? [keptType || null] : TYPES, results = [];
@@ -127,6 +112,12 @@
             const other = sum([base, ...names.filter(x => x !== n).map(x => cur[x].v)]);
             let top = value.full(totals(sum([other, cur[n].v]), armorVec, buf));
             for (const c of lists[n]) { const cv = c.v; for (let k = 0; k < SIZE; k++) tmp[k] = other[k] + cv[k]; const x = value.full(totals(tmp, armorVec, buf)); if (x > top * (1 + 1e-9)) { top = x; cur[n] = c; moved = true; } }
+            /* Single pieces differ from the rest only where the goal itself gains, so the advice stays simple. */
+            if (n === 'stones') sockets.forEach((id, i) => {
+              const now = sum([other, cur.stones.v]), without = sum([now, scaled(cur.stones.pick[i].v, -weights[i])]); let pick = null, high = value.main(totals(now, armorVec, buf)) * (1 + 1e-5);
+              for (const m of mixes) { for (let k = 0; k < SIZE; k++) tmp[k] = without[k] + m.v[k] * weights[i]; const x = value.main(totals(tmp, armorVec, buf)); if (x > high) { high = x; pick = m; } }
+              if (pick) { const l = [...cur.stones.pick]; l[i] = pick; cur.stones = { pick: l, v: sum(l.map((m, j) => scaled(m.v, weights[j]))) }; moved = true; }
+            });
           }
         }
       };
@@ -153,18 +144,17 @@
     const need = new Map(win.cur.sets.pick.map(([i, c]) => [D.sets[i].id, c])), open = [];
     for (const id of sockets) { const had = keep && keep.gear[id] && keep.gear[id].set; if (had && need.get(had) > 0) { build.gear[id].set = had; need.set(had, need.get(had) - 1); } else open.push(id); }
     for (const [set, n] of need) for (let i = 0; i < n; i++) build.gear[open.shift()].set = set;
-    let p = 0; stones.forEach((s, i) => { for (let n = 0; n < win.cur.stones.pick[i]; n++, p++) build.gear[places[p].id].stones[places[p].n] = s.id; });
+    win.cur.stones.pick.forEach((m, i) => { build.gear[sockets[i]].stones = m.kinds.map(k => stones[k].id); });
     win.cur.cards.pick.forEach((c, i) => { build.gear['card-' + (i + 1)] = { item: c.id, plus: 0, grade: null, set: null, stones: [null, null, null] }; });
     /* ---- how much each part adds to the goal ---- */
     const gain = part => Math.max(0, (win.main / win.without(part) - 1) * 100);
-    let from = 0;
-    const weights = places.map(x => x.w);
     return {
       build: E.cleanBuild(build), armorType: win.type, outfit: win.cur.outfit.pick, value: win.main, score: win.full, heal, spare: sockets.length - win.cur.sets.pick.reduce((n, x) => n + x[1], 0),
       rival: rival && { type: rival.type, less: (1 - rival.main / win.main) * 100 },
       attrs: D.attributes.map((a, i) => ({ attribute: a, points: win.cur.attrs.pick[i], gain: gain(vec(a.perPoint, win.cur.attrs.pick[i])) })).filter(x => x.points),
       sets: win.cur.sets.pick.map(([i, count]) => ({ set: D.sets[i], count, gain: gain(bonus(D.sets[i], count)) })).sort((a, b) => b.gain - a.gain),
-      stones: stones.map((stone, i) => { const count = win.cur.stones.pick[i], w = weights.slice(from, from += count).reduce((n, x) => n + x, 0); return { stone, count, gain: gain(vec(Object.assign({}, stone.stats, stone.exact), w)) }; }).filter(x => x.count),
+      pieces: sockets.length,
+      stones: stones.map((stone, i) => { let count = 0, w = 0; win.cur.stones.pick.forEach((m, j) => { if (m.kinds.includes(i)) { count++; w += weights[j]; } }); return { stone, count, gain: gain(vec(Object.assign({}, stone.stats, stone.exact), w)) }; }).filter(x => x.count).sort((a, b) => b.gain - a.gain),
       cards: win.cur.cards.pick.map(card => ({ card, gain: gain(vec(card.stats)) }))
     };
   }

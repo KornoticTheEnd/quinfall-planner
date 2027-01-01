@@ -40,7 +40,7 @@ const known = { skill: {}, set: {}, stat: {}, general: [] };
 const note = (scope, id, kind, text, url, source, date) => (known[scope][id] = known[scope][id] || []).push({ kind, text, url, source, date });
 /* Measured in game on 2027-01-01, so these older notes are settled. */
 beginner.problems = beginner.problems.filter(p => !reports.dropNotes.includes(p.targetId || p.skillId));
-for (const t of beginner.terms) if (short.termTexts[t.id]) { t.text = short.termTexts[t.id]; t.source = 'Measured in game, v1.6.0.1'; t.date = '2027-01-01'; delete t.unknown; delete t.url; }
+for (const t of beginner.terms) if (short.termTexts[t.id]) { t.text = short.termTexts[t.id]; if (t.id === 'power-stone') continue; t.source = 'Measured in game, v1.6.0.1'; t.date = '2027-01-01'; delete t.unknown; delete t.url; }
 for (const p of beginner.problems) p.scope === 'general' ? known.general.push({ id: p.targetId, kind: p.kind, text: p.line, url: p.url, source: p.source, date: p.date }) : note(p.scope, p.skillId || p.targetId, p.kind, p.line, p.url, p.source, p.date);
 for (const [scope, list] of [['skill', short.skills], ['set', short.sets], ['stat', short.statProblems]]) for (const [id, l] of Object.entries(list)) for (const [kind, text] of l) note(scope, id, kind, text);
 data.guide = { known, plain: Object.assign({}, Object.fromEntries(beginner.terms.map(t => [t.id, t.text])), short.plain), topics: beginner.terms, steps: [...beginner.firstSteps.slice(0, 2), ...short.steps, ...beginner.firstSteps.slice(2)], words: short.terms, planner: short.planner, subclasses: short.subclasses };
