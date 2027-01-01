@@ -37,8 +37,8 @@ for (const k of ['skills', 'sets', 'stones', 'items']) for (const x of data[k]) 
 /* Short texts for tooltips and the Start Here page: research first, then our own additions. */
 const short = JSON.parse(fs.readFileSync(path.join(__dirname, 'short-notes.json'), 'utf8')), beginner = research('beginner') || { problems: [], terms: [], firstSteps: [] };
 const known = { skill: {}, set: {}, stat: {}, general: [] };
-const note = (scope, id, kind, text, url, source) => (known[scope][id] = known[scope][id] || []).push({ kind, text, url, source });
-for (const p of beginner.problems) p.scope === 'general' ? known.general.push({ id: p.targetId, kind: p.kind, text: p.line, url: p.url, source: [p.source, p.date].filter(Boolean).join(', ') }) : note(p.scope, p.skillId || p.targetId, p.kind, p.line, p.url, [p.source, p.date].filter(Boolean).join(', '));
+const note = (scope, id, kind, text, url, source, date) => (known[scope][id] = known[scope][id] || []).push({ kind, text, url, source, date });
+for (const p of beginner.problems) p.scope === 'general' ? known.general.push({ id: p.targetId, kind: p.kind, text: p.line, url: p.url, source: p.source, date: p.date }) : note(p.scope, p.skillId || p.targetId, p.kind, p.line, p.url, p.source, p.date);
 for (const [scope, list] of [['skill', short.skills], ['set', short.sets], ['stat', short.statProblems]]) for (const [id, l] of Object.entries(list)) for (const [kind, text] of l) note(scope, id, kind, text);
 data.guide = { known, plain: Object.assign({}, Object.fromEntries(beginner.terms.map(t => [t.id, t.text])), short.plain), topics: beginner.terms, steps: [...beginner.firstSteps.slice(0, 2), ...short.steps, ...beginner.firstSteps.slice(2)], words: short.terms, planner: short.planner, subclasses: short.subclasses };
 const rules = research('stats');
@@ -61,8 +61,15 @@ for (const i of data.items) { checkStats(i.stats, i.id); for (const [p, s] of Ob
 for (const s of data.sets) for (const b of s.bonuses || []) { checkStats(b.stats, `${s.id} ${b.pieces}pc`); for (const r of Object.values(b.byItemLevel || {})) checkStats(r, `${s.id} ${b.pieces}pc`); }
 for (const s of data.skills) { for (const r of Object.values(s.ranks || {})) checkStats(r && r.stats, s.id); if (s.weapon && !weaponIds.has(s.weapon)) problems.push(`${s.id}: unknown weapon ${s.weapon}`); }
 for (const [scope, k] of [['skill', 'skills'], ['set', 'sets'], ['stat', 'stats']]) for (const id of Object.keys(known[scope])) if (!(k === 'stats' ? data.stats.stats : data[k]).some(x => x.id === id)) problems.push(`guide: unknown ${scope} ${id}`);
+/* Every patch note and player report carries its own date, taken from the source list, the link or the text. */
+const urlDate = {}, patchDate = {}, iso = t => (/\d{4}-\d\d-\d\d/.exec(t || '') || [])[0];
+JSON.stringify([data.skills, data.sets, data.stats, beginner], (k, v) => { if (v && v.url && v.date) { urlDate[v.url] = v.date; const m = /^Patch (v[\d.]+\d)$/.exec(v.label || v.source || ''); if (m) patchDate[m[1]] = v.date; } return v; });
+for (const x of [...data.skills, ...data.sets]) {
+  for (const i of x.issues || []) { i.date = i.date || iso(i.source) || urlDate[i.source] || iso(i.text) || (/April 2026/.test(i.text) ? '2026-04' : undefined); if (!i.date && i.kind !== 'analysis') problems.push(`${x.id}: issue without a date`); }
+  for (const c of x.conflicts || []) for (const v of c.values || []) { const m = /^Patch (v[\d.]+\d)$/.exec(v.source); if (m && patchDate[m[1]]) v.source += ` (${patchDate[m[1]]})`; }
+}
 /* Sources keep "player" but not who it was. */
-const clean = v => v.replace(/(Steam forum), \w+$/, '$1, player').replace(/(Discord), (?:player )?(?!update|several|player|developer)[A-Za-z]\w*(, \d{4})/, '$1, player$2').replace(/developer \w+ in #\S+/, 'developer');
+const clean = v => v.replace(/(Steam forum), \w+$/, '$1, player').replace(/(Discord), (?:player )?(?!update|several|player|developer)[A-Za-z]\w*(, \d{4}|$)/, '$1, player$2').replace(/developer \w+ in #\S+/, 'developer');
 fs.mkdirSync(out, { recursive: true });
 for (const k of Object.keys(KINDS)) fs.writeFileSync(path.join(out, k + '.js'), `window.QUINFALL_DATA.${k} = ${JSON.stringify(data[k], (key, v) => typeof v === 'string' ? clean(v) : v, 1)};\n`);
 console.log(Object.keys(KINDS).map(k => `${k}: ${Array.isArray(data[k]) ? data[k].length : 'ok'}`).join(', '));

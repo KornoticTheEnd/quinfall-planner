@@ -1375,7 +1375,8 @@ window.QUINFALL_DATA.skills = [
    {
     "text": "Its damage over time is weaker on creatures since v1.0.0.29. The tooltip shows only one value (2.5% Max HP per second) and no PvE reduction. The patch calls it bleed, the tooltip calls it burn.",
     "source": "https://store.steampowered.com/news/app/2294660/view/690884077303104156",
-    "kind": "official"
+    "kind": "official",
+    "date": "2026-05-25"
    }
   ],
   "conflicts": []
@@ -1601,7 +1602,8 @@ window.QUINFALL_DATA.skills = [
    {
     "text": "A player claimed it dealt 1100% Physical Damage instantly (v1.0.0.24 comments, April 2026). Five hits of 220% add up to 1100%, so this fits the repeat use and not a wrong number. Cooldown has changed twice since.",
     "source": "https://steamcommunity.com/app/2294660/eventcomments/803470629752903800/",
-    "kind": "player"
+    "kind": "player",
+    "date": "2026-04"
    }
   ],
   "conflicts": []
@@ -3490,12 +3492,14 @@ window.QUINFALL_DATA.skills = [
    {
     "text": "Measured on training dummies on the current patch: 8% crit chance and 30% crit damage. The tooltip says 3% and 3% per second, up to 24%.",
     "source": "Official Quinfall Discord, player, 2026-12-29",
-    "kind": "player"
+    "kind": "player",
+    "date": "2026-12-29"
    },
    {
     "text": "The attack speed bonus reportedly does not work while moving. Older patch, not confirmed.",
     "source": "Official Quinfall Discord, player, 2026-06-19",
-    "kind": "player"
+    "kind": "player",
+    "date": "2026-06-19"
    }
   ]
  },
@@ -5000,7 +5004,8 @@ window.QUINFALL_DATA.skills = [
    {
     "text": "Did not deal its stated damage until v1.0.0.21, which fixed it through a bleed. v1.0.0.25 also made it take no damage during use. The tooltip mentions neither.",
     "source": "https://store.steampowered.com/news/app/2294660/view/506230784633341368",
-    "kind": "official"
+    "kind": "official",
+    "date": "2026-03-23"
    }
   ],
   "conflicts": []
@@ -5097,7 +5102,8 @@ window.QUINFALL_DATA.skills = [
    {
     "text": "The tooltip says it executes targets below the HP threshold. Since v1.0.0.6 execute-type skills do not work on creatures. The tooltip does not say so.",
     "source": "https://store.steampowered.com/news/app/2294660/view/603055190765994112",
-    "kind": "official"
+    "kind": "official",
+    "date": "2026-02-14"
    }
   ],
   "conflicts": []
@@ -5254,7 +5260,7 @@ window.QUINFALL_DATA.skills = [
      },
      {
       "value": 2,
-      "source": "Patch v1.0.0.16"
+      "source": "Patch v1.0.0.16 (2026-03-08)"
      }
     ],
     "note": "The patch is older than the tooltip, so a later unlisted change is possible. Read twice in game."
@@ -5362,7 +5368,8 @@ window.QUINFALL_DATA.skills = [
    {
     "text": "Gives immunity to negative effects during use since v1.0.0.16. The tooltip does not mention it.",
     "source": "https://store.steampowered.com/news/app/2294660/view/514110819674360011",
-    "kind": "official"
+    "kind": "official",
+    "date": "2026-03-08"
    }
   ],
   "conflicts": []
@@ -5640,7 +5647,8 @@ window.QUINFALL_DATA.skills = [
    {
     "text": "Party members get only 25% basic attack damage, the caster gets 50% (developer update notes, 2026-07-31). The tooltip mentions only 50%. The 75% in patch v1.0.0.36 was corrected one day later.",
     "source": "Official Quinfall Discord, update notes, 2026-07-31",
-    "kind": "official"
+    "kind": "official",
+    "date": "2026-07-31"
    }
   ],
   "conflicts": []
@@ -6460,7 +6468,7 @@ window.QUINFALL_DATA.skills = [
      },
      {
       "value": 15,
-      "source": "Patch v1.0.0.16"
+      "source": "Patch v1.0.0.16 (2026-03-08)"
      }
     ],
     "note": "The patch is older than the tooltip, so a later unlisted change is possible. Read twice in game, and rank 1 shows 104% (+14)."
@@ -7560,7 +7568,8 @@ window.QUINFALL_DATA.skills = [
    {
     "text": "The tooltip contradicts itself: the effect lasts 5 seconds, but all stacks are removed after 3 seconds without attacking. v1.0.0.29 raised the duration from 3 to 5 seconds, so the 3 may be a leftover.",
     "source": "https://store.steampowered.com/news/app/2294660/view/690884077303104156",
-    "kind": "analysis"
+    "kind": "analysis",
+    "date": "2026-05-25"
    }
   ],
   "conflicts": []
@@ -8084,12 +8093,14 @@ window.QUINFALL_DATA.skills = [
    {
     "text": "The tooltip says \"the first ability you use\" skips its cooldown. Hunt Thrill is excluded since v1.0.0.9, and the tooltip does not say so.",
     "source": "https://store.steampowered.com/news/app/2294660/view/498346952550777580",
-    "kind": "official"
+    "kind": "official",
+    "date": "2026-02-19"
    },
    {
     "text": "A player reports the passive can no longer be used with the ultimate after 10 stacks (2026-02-25). This matches the v1.0.0.9 change.",
     "source": "https://steamcommunity.com/app/2294660/discussions/0/767437371805576024/",
-    "kind": "player"
+    "kind": "player",
+    "date": "2026-02-25"
    }
   ],
   "conflicts": []

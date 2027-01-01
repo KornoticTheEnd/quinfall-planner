@@ -69,11 +69,15 @@
 
   /* ---------- short notes for tooltips ---------- */
   const G = Object.assign({ known: {}, plain: {}, topics: [], steps: [], words: [], planner: [], subclasses: {} }, RAW.guide), KIND = { official: 'Patch notes', player: 'Players', tooltip: 'Tooltip', analysis: 'Unclear' };
+  /* Patch notes and players get the date of the patch or post. Everything else gets the day we checked it, and says so. */
+  const day = d => { const m = /^(\d{4})-(\d\d)(?:-(\d\d))?$/.exec(d || ''); return m ? `${m[3] ? +m[3] + ' ' : ''}${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m[2] - 1]} ${m[1]}` : ''; };
+  const dated = (kind, date) => (kind === 'official' || kind === 'player') && date ? day(date) : 'checked ' + day(D.meta.updated);
+  const kindTag = p => h('span', { class: 'k ' + p.kind, title: p.source }, `${KIND[p.kind] || 'Note'}, ${dated(p.kind, p.date)}`);
   const knownOf = (scope, id) => (G.known[scope] || {})[id] || [];
   const WORDS = G.words.map(([name, re, text]) => ({ name, re: new RegExp(re, 'i'), text }));
   const terms = text => { const l = WORDS.filter(w => w.re.test(text || '')); return l.length ? h('div', { class: 'terms' }, h('span', { class: 'kh' }, 'In plain words'), l.map(w => h('div', {}, h('b', {}, w.name + ': '), w.text + '.'))) : null; };
   function problems(list) {
-    return list.length ? h('div', { class: 'known' }, h('span', { class: 'kh' }, 'Known problems'), list.map(p => h('div', {}, h('span', { class: 'k ' + p.kind }, KIND[p.kind] || 'Note'), ' ', p.text))) : null;
+    return list.length ? h('div', { class: 'known' }, h('span', { class: 'kh' }, 'Known problems'), list.map(p => h('div', {}, kindTag(p), ' ', p.text))) : null;
   }
   const lowersDefense = t => /(reduc|lower|decreas|weaken|shred)\w*[^.]{0,60}(defen[sc]e|armor)/i.test(t || '');
   const skillProblems = s => { const t = ((s.ranks || {})[1] || {}).tooltip; return [...knownOf('skill', s.id), ...(lowersDefense(t) ? (G.known.general || []).filter(x => x.id === 'defense-debuff') : [])]; };
@@ -318,7 +322,7 @@
   const patchLog = x => (x.history || []).length ? h('details', { class: 'small muted' }, h('summary', {}, 'Patch history'), h('ul', { class: 'plain' }, x.history.map(e => h('li', {}, `${e.patch} (${e.date}): ${e.text}`)))) : null;
   function flags(x) {
     const show = v => typeof v === 'object' ? JSON.stringify(v) : String(v);
-    const rows = [...(x.issues || []).map(i => h('div', {}, h('span', { class: 'tag ' + (i.kind === 'official' ? 'official' : 'issue') }, { official: 'Patch notes', player: 'Player report', analysis: 'Our analysis' }[i.kind] || 'Reported tooltip issue'), ' ', i.text, ' ', i.source && srcLink(i.source))),
+    const rows = [...(x.issues || []).map(i => h('div', {}, h('span', { class: 'tag ' + (i.kind === 'official' ? 'official' : 'issue') }, ({ official: 'Patch notes', player: 'Player report', analysis: 'Our analysis' }[i.kind] || 'Reported tooltip issue'), ', ' + dated(i.kind, i.date || (/\d{4}-\d\d-\d\d/.exec(i.source || '') || [])[0])), ' ', i.text, ' ', i.source && srcLink(i.source))),
       ...(x.conflicts || []).map(c => h('div', {}, h('span', { class: 'tag conflicting' }, 'Sources conflict'), ` ${/^bonuses\.\d$/.test(c.field) ? c.field.slice(-1) + ' pieces' : c.field}: `, (c.values || []).map(v => `${show(v.value)} (${v.source})`).join(' vs '), c.note && h('span', { class: 'muted' }, ' ' + c.note))),
       ...(x.notes || []).map(n => h('div', { class: 'muted' }, n))];
     return rows.length ? h('div', { class: 'notes' }, rows) : null;
@@ -398,6 +402,7 @@
     return h('div', {}, h('div', { class: 'filters' }, h('input', { type: 'search', value: f.q, placeholder: 'Search sets and effects', 'aria-label': 'Search sets', oninput: e => { f.q = e.target.value; draw(); } }),
       D.sets.some(s => RARITY.includes(s.rarity)) && select('Rarity', [['', 'All rarities'], ...RARITY.filter(r => D.sets.some(s => s.rarity === r)).map(r => [r, cap(r)])], f.rarity, v => { f.rarity = v; draw(); })), box);
   }
+  const formulaDate = f => { const d = (f.sources || []).map(x => x.date).filter(Boolean).sort().pop(); return f.status === 'official' || f.status === 'community' ? (d ? day(d) : 'checked ' + day(D.meta.updated)) : 'checked ' + day(D.meta.updated); };
   function dataView() {
     const kinds = [['Skills', D.skills], ['Items', D.items], ['Sets', D.sets], ['Stats', D.stats], ['Attributes', D.attributes], ['Power and skill stones', D.stones], ['Food', D.consumables], ['Weapons', D.weapons]];
     const flagged = [...D.skills, ...D.items, ...D.sets, ...D.stones, ...D.stats].filter(x => (x.issues || []).length || (x.conflicts || []).length);
@@ -406,7 +411,7 @@
       h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, ['', 'Recorded', ...Object.values(STATUS)].map(t => h('th', {}, t)))), h('tbody', {}, kinds.map(([n, l]) => h('tr', {}, h('td', {}, n), h('td', {}, String(l.length)), Object.keys(STATUS).map(s => h('td', {}, String(l.filter(x => x.status === s).length)))))))),
       h('p', { class: 'small muted', style: 'margin-top:10px' }, `${withBoth} of ${D.skills.length} skills have both rank 1 and rank 25 tooltips.`),
       D.meta.weaponSkillPoints && h('p', { class: 'small muted' }, 'Skill points: ' + D.meta.weaponSkillPoints), (D.meta.notes || []).length > 0 && h('ul', { class: 'plain small', style: 'margin-top:10px' }, D.meta.notes.map(n => h('li', {}, n)))),
-      h('section', { class: 'win flat' }, h('div', { class: 'panel-head' }, h('h2', {}, 'How stats are calculated')), D.formulas.length ? h('ul', { class: 'plain' }, D.formulas.filter(f => !/^OBSOLETE/.test(f.text)).map(f => h('li', {}, f.text, ' ', statusTag(f.status), f.note && h('div', { class: 'small muted' }, f.note)))) : h('p', { class: 'muted' }, 'No formulas are confirmed yet. Totals add up each source, and percent bonuses to a stat are added together before they multiply it.')),
+      h('section', { class: 'win flat' }, h('div', { class: 'panel-head' }, h('h2', {}, 'How stats are calculated')), D.formulas.length ? h('ul', { class: 'plain' }, D.formulas.filter(f => !/^OBSOLETE/.test(f.text)).map(f => h('li', {}, f.text, ' ', statusTag(f.status), h('span', { class: 'small muted' }, ' ' + formulaDate(f)), f.note && h('div', { class: 'small muted' }, f.note)))) : h('p', { class: 'muted' }, 'No formulas are confirmed yet. Totals add up each source, and percent bonuses to a stat are added together before they multiply it.')),
       h('section', { class: 'win flat' }, h('div', { class: 'panel-head' }, h('h2', {}, 'Tooltip problems and conflicts')), flagged.length ? flagged.map(x => h('div', { class: 'group' }, h('h3', { style: 'color:inherit' }, x.name), flags(x))) : h('p', { class: 'muted' }, 'None recorded.')),
       D.stones.length > 0 && h('section', { class: 'win flat' }, h('div', { class: 'panel-head' }, h('h2', {}, 'Stones')), h('div', { class: 'scroll' }, h('table', {}, h('tbody', {}, D.stones.map(s => h('tr', {}, h('td', {}, s.name), h('td', {}, s.tier || ''), h('td', {}, s.kind === 'power-stone' ? (Object.entries(s.stats || {}).map(([k, v]) => `${statDef(k).name} ${fmt(k, v, true)}`).join(', ') || 'Value not recorded') : s.text || ''), h('td', {}, statusTag(s.status)))))))));
   }
@@ -416,18 +421,18 @@
   /* Every known tooltip problem, by weapon. Used on the Start Here page and under the planner. */
   function problemGrid() {
     const issues = D.weapons.map(w => [w, D.skills.filter(s => s.weapon === w.id && knownOf('skill', s.id).length)]).filter(([, l]) => l.length);
-    return h('div', { class: 'pgrid' }, issues.map(([w, l]) => h('div', {}, h('h3', {}, w.name), l.map(s => h('div', { class: 'pitem' }, h('button', { class: 'bare link', onclick: () => jump(w.id, s.id) }, s.name), knownOf('skill', s.id).map(p => h('div', { class: 'small' }, h('span', { class: 'k ' + p.kind }, KIND[p.kind]), ' ', p.text)))))),
-          h('div', {}, h('h3', {}, 'Sets'), D.sets.filter(s => knownOf('set', s.id).length).map(s => h('div', { class: 'pitem' }, h('button', { class: 'bare link', onclick: () => { ui.sets.q = s.name; go('sets'); } }, s.name), knownOf('set', s.id).map(p => h('div', { class: 'small' }, h('span', { class: 'k ' + p.kind }, KIND[p.kind]), ' ', p.text))))),
-          h('div', {}, h('h3', {}, 'All skills'), (G.known.general || []).map(p => h('div', { class: 'pitem small' }, h('span', { class: 'k ' + p.kind }, KIND[p.kind]), ' ', p.text))));
+    return h('div', { class: 'pgrid' }, issues.map(([w, l]) => h('div', {}, h('h3', {}, w.name), l.map(s => h('div', { class: 'pitem' }, h('button', { class: 'bare link', onclick: () => jump(w.id, s.id) }, s.name), knownOf('skill', s.id).map(p => h('div', { class: 'small' }, kindTag(p), ' ', p.text)))))),
+          h('div', {}, h('h3', {}, 'Sets'), D.sets.filter(s => knownOf('set', s.id).length).map(s => h('div', { class: 'pitem' }, h('button', { class: 'bare link', onclick: () => { ui.sets.q = s.name; go('sets'); } }, s.name), knownOf('set', s.id).map(p => h('div', { class: 'small' }, kindTag(p), ' ', p.text))))),
+          h('div', {}, h('h3', {}, 'All skills'), (G.known.general || []).map(p => h('div', { class: 'pitem small' }, kindTag(p), ' ', p.text))));
   }
   const knownBugs = () => win('Known Bugs', [
-    h('h3', { class: 'gold' }, 'In this planner'), h('ul', { class: 'plain buglist' }, G.planner.map(t => h('li', {}, t))),
+    h('h3', { class: 'gold' }, 'In this planner'), h('p', { class: 'small muted' }, 'Last checked ' + day(D.meta.updated) + '.'), h('ul', { class: 'plain buglist' }, G.planner.map(t => h('li', {}, t))),
     h('p', { class: 'small muted' }, 'Found something else? ', h('a', { href: 'https://github.com/KornoticTheEnd/quinfall-planner/issues', target: '_blank', rel: 'noopener noreferrer' }, 'Report it on GitHub'), '.'),
-    rule(), h('h3', { class: 'gold' }, 'In the game\'s own tooltips'), h('p', { class: 'small muted' }, 'Where a tooltip and a patch note differ, nobody has tested which one is right.'), problemGrid()], { cls: 'bugs' });
+    rule(), h('h3', { class: 'gold' }, 'In the game\'s own tooltips'), h('p', { class: 'small muted' }, 'Where a tooltip and a patch note differ, nobody has tested which one is right. Dates are those of the patch or the player\'s post. "Checked" is the day we looked at it ourselves.'), problemGrid()], { cls: 'bugs' });
   function startView() {
     const topic = id => G.topics.find(t => t.id === id), crit = ((RAW.stats || {}).weaponBaseCritMultiplier || {}).values || {};
     const entry = id => { const t = topic(id); return t && h('div', { class: 'term' }, h('h3', {}, t.name), h('p', {}, t.text)); };
-    const statRow = id => h('tr', {}, h('td', { class: 'serif nowrap' }, statDef(id).name), h('td', {}, G.plain[id], knownOf('stat', id).map(p => h('div', { class: 'small muted' }, h('span', { class: 'k ' + p.kind }, KIND[p.kind]), ' ', p.text))));
+    const statRow = id => h('tr', {}, h('td', { class: 'serif nowrap' }, statDef(id).name), h('td', {}, G.plain[id], knownOf('stat', id).map(p => h('div', { class: 'small muted' }, kindTag(p), ' ', p.text))));
     const flat = SHEET.flat(2), listed = ['hp', 'mp', ...flat.filter(x => x !== 'armor-weight' && x !== 'grade')].filter(x => G.plain[x]);
     return h('div', { class: 'start' },
       win('Start Here', [h('p', {}, 'This planner lets you try gear, skills and sets before you spend anything in the game. All numbers are for level 100 characters, so a new character will see smaller ones.'),
@@ -440,7 +445,7 @@
       win('Skills and combat', h('div', { class: 'tgrid' }, ['rank', 'subclass', 'skill-stone', 'cooldown', 'shield', 'dodge', 'potions', 'pve-pvp'].map(entry))),
       win('What each stat does', h('div', { class: 'scroll' }, h('table', {}, h('tbody', {}, listed.map(statRow))))),
       win('Words used in skill texts', h('div', { class: 'tgrid' }, G.words.map(([n, , t]) => h('div', { class: 'term' }, h('h3', {}, n), h('p', {}, cap(t) + '.'))))),
-      win('All known tooltip problems', [h('p', { class: 'muted' }, 'The same notes appear at the end of each tooltip. Where a tooltip and a patch note differ, nobody has tested which one is right.'),
+      win('All known tooltip problems', [h('p', { class: 'muted' }, 'The same notes appear at the end of each tooltip. Where a tooltip and a patch note differ, nobody has tested which one is right. Dates are those of the patch or the player\'s post. "Checked" is the day we looked at it ourselves.'),
         h('div', { class: 'legend small' }, [['official', 'from the developers'], ['player', 'reported by players, not confirmed'], ['tooltip', 'the text contradicts itself'], ['analysis', 'not clear from any source']].map(([k, t]) => h('span', {}, h('span', { class: 'k ' + k }, KIND[k]), ' ' + t))),
         problemGrid()]));
   }

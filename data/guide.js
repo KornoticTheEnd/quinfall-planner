@@ -6,7 +6,8 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "Tooltip: 0.5% shield per 1% missing HP. Last patch note: 0.25%.",
      "url": "https://store.steampowered.com/news/app/2294660/view/690884077303104156",
-     "source": "Patch v1.0.0.29, 2026-05-25"
+     "source": "Patch v1.0.0.29",
+     "date": "2026-05-25"
     }
    ],
    "dual-axe-battle-roar": [
@@ -14,17 +15,20 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "Tooltip: 10% base shield. Last patch note: 5%.",
      "url": "https://store.steampowered.com/news/app/2294660/view/690884077303104156",
-     "source": "Patch v1.0.0.29, 2026-05-25"
+     "source": "Patch v1.0.0.29",
+     "date": "2026-05-25"
     },
     {
      "kind": "player",
      "text": "Measured 8% crit chance and 30% crit damage. Tooltip says 3% and 3% per second.",
-     "source": "Official Discord, player, 2026-12-29"
+     "source": "Official Discord, player",
+     "date": "2026-12-29"
     },
     {
      "kind": "player",
      "text": "Attack speed bonus reportedly does not work while moving (older patch).",
-     "source": "Official Discord, player, 2026-06-19"
+     "source": "Official Discord, player",
+     "date": "2026-06-19"
     }
    ],
    "war-hammer-judgment": [
@@ -32,7 +36,8 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "Tooltip: 130% base damage. Last patch note: 180%.",
      "url": "https://store.steampowered.com/news/app/2294660/view/690884077303104156",
-     "source": "Patch v1.0.0.29, 2026-05-25"
+     "source": "Patch v1.0.0.29",
+     "date": "2026-05-25"
     }
    ],
    "war-hammer-grasp": [
@@ -40,7 +45,8 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "Tooltip: 40% slow for 3 s. Last patch note: 50% for 2 s.",
      "url": "https://store.steampowered.com/news/app/2294660/view/690884077303104156",
-     "source": "Patch v1.0.0.29, 2026-05-25"
+     "source": "Patch v1.0.0.29",
+     "date": "2026-05-25"
     }
    ],
    "war-hammer-earthshatter": [
@@ -48,7 +54,8 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "Tooltip: +14% damage per point. Last patch note: +15%.",
      "url": "https://store.steampowered.com/news/app/2294660/view/514110819674360011",
-     "source": "Patch v1.0.0.16, 2026-03-08"
+     "source": "Patch v1.0.0.16",
+     "date": "2026-03-08"
     }
    ],
    "dual-crossbow-overkill": [
@@ -56,7 +63,8 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "Tooltip: 15% base attack speed. Last patch note: 20%.",
      "url": "https://store.steampowered.com/news/app/2294660/view/690884077303104156",
-     "source": "Patch v1.0.0.29, 2026-05-25"
+     "source": "Patch v1.0.0.29",
+     "date": "2026-05-25"
     }
    ],
    "dual-crossbow-stun-bomb": [
@@ -64,7 +72,8 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "Tooltip: 1 s stun. Last patch note: 0.75 s.",
      "url": "https://store.steampowered.com/news/app/2294660/view/658231711192056182",
-     "source": "Patch v1.0.0.28, 2026-05-06"
+     "source": "Patch v1.0.0.28",
+     "date": "2026-05-06"
     }
    ],
    "dual-crossbow-steel-trap": [
@@ -72,7 +81,8 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "Tooltip: 99% slow. Last patch note: 90%.",
      "url": "https://store.steampowered.com/news/app/2294660/view/725783900692939382",
-     "source": "Patch v1.0.0.25, 2026-04-20"
+     "source": "Patch v1.0.0.25",
+     "date": "2026-04-20"
     }
    ],
    "arcane-staff-grave-legion": [
@@ -80,7 +90,8 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "Patch notes say each point also cuts the cooldown by 0.10 s. The tooltip does not.",
      "url": "https://store.steampowered.com/news/app/2294660/view/690884077303104156",
-     "source": "Patch v1.0.0.29, 2026-05-25"
+     "source": "Patch v1.0.0.29",
+     "date": "2026-05-25"
     }
    ],
    "dual-dagger-blood-harvest": [
@@ -88,14 +99,16 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "Tooltip: invisible for 3 s. Last patch note: 2 s.",
      "url": "https://store.steampowered.com/news/app/2294660/view/514110819674360011",
-     "source": "Patch v1.0.0.16, 2026-03-08"
+     "source": "Patch v1.0.0.16",
+     "date": "2026-03-08"
     }
    ],
    "war-hammer-iron-will": [
     {
      "kind": "official",
      "text": "Party members get only 25% basic attack damage. The tooltip mentions only your 50%.",
-     "source": "Official Discord, update notes, 2026-07-31"
+     "source": "Official Discord, update notes",
+     "date": "2026-07-31"
     }
    ],
    "dual-dagger-fade-to-black": [
@@ -103,7 +116,8 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "The instant kill does not work on creatures. The tooltip does not say so.",
      "url": "https://store.steampowered.com/news/app/2294660/view/603055190765994112",
-     "source": "Patch v1.0.0.6, 2026-02-14"
+     "source": "Patch v1.0.0.6",
+     "date": "2026-02-14"
     }
    ],
    "dual-crossbow-marksman-relentless-pursuit": [
@@ -111,14 +125,16 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "Does not work with Hunt Thrill. The tooltip does not say so.",
      "url": "https://store.steampowered.com/news/app/2294660/view/498346952550777580",
-     "source": "Patch v1.0.0.9, 2026-02-19"
+     "source": "Patch v1.0.0.9",
+     "date": "2026-02-19"
     }
    ],
    "dual-crossbow-hunter-hunter-instinct": [
     {
      "kind": "tooltip",
      "text": "Tooltip contradicts itself: the effect lasts 5 s, but stacks vanish after 3 s.",
-     "source": "In-game tooltip, 2027-01-01"
+     "source": "In-game tooltip",
+     "date": "2027-01-01"
     }
    ],
    "two-handed-sword-fury-impact": [
@@ -126,7 +142,8 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "The damage over time is weaker on creatures. The amount was not published.",
      "url": "https://store.steampowered.com/news/app/2294660/view/690884077303104156",
-     "source": "Patch v1.0.0.29, 2026-05-25"
+     "source": "Patch v1.0.0.29",
+     "date": "2026-05-25"
     }
    ],
    "dual-dagger-blindside": [
@@ -134,7 +151,8 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "You take no damage while using it. The tooltip does not say so.",
      "url": "https://store.steampowered.com/news/app/2294660/view/725783900692939382",
-     "source": "Patch v1.0.0.25, 2026-04-20"
+     "source": "Patch v1.0.0.25",
+     "date": "2026-04-20"
     }
    ],
    "dual-dagger-death-waltz": [
@@ -142,7 +160,8 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "You are immune to negative effects while using it. The tooltip does not say so.",
      "url": "https://store.steampowered.com/news/app/2294660/view/514110819674360011",
-     "source": "Patch v1.0.0.16, 2026-03-08"
+     "source": "Patch v1.0.0.16",
+     "date": "2026-03-08"
     }
    ],
    "dual-dagger-venom-burst": [
@@ -170,7 +189,8 @@ window.QUINFALL_DATA.guide = {
      "kind": "official",
      "text": "Tooltip: 2 pieces give 20 HP Regeneration. Last patch note: 50.",
      "url": "https://store.steampowered.com/news/app/2294660/view/690884077303104156",
-     "source": "Patch v1.0.0.29, 2026-05-25"
+     "source": "Patch v1.0.0.29",
+     "date": "2026-05-25"
     }
    ],
    "tempest-bound": [
@@ -185,21 +205,24 @@ window.QUINFALL_DATA.guide = {
     {
      "kind": "player",
      "text": "Going from 4,000 to 8,000 defense lowered damage taken by only a few hundred.",
-     "source": "Official Discord, 2026-12-06"
+     "source": "Official Discord",
+     "date": "2026-12-06"
     }
    ],
    "accuracy": [
     {
      "kind": "player",
      "text": "Several players say Accuracy and Evasion do nothing. Reports are from before the December 2026 stat rework.",
-     "source": "Official Discord, 2026-08-03"
+     "source": "Official Discord",
+     "date": "2026-08-03"
     }
    ],
    "evasion": [
     {
      "kind": "player",
      "text": "Several players say Accuracy and Evasion do nothing. Reports are from before the December 2026 stat rework.",
-     "source": "Official Discord, 2026-08-03"
+     "source": "Official Discord",
+     "date": "2026-08-03"
     }
    ],
    "hp-regeneration": [
@@ -239,19 +262,22 @@ window.QUINFALL_DATA.guide = {
     "kind": "official",
     "text": "All your shields together stop at 50% of max HP.",
     "url": "https://store.steampowered.com/news/app/2294660/view/690884077303104156",
-    "source": "Patch v1.0.0.29, 2026-05-25"
+    "source": "Patch v1.0.0.29",
+    "date": "2026-05-25"
    },
    {
     "id": "shield",
     "kind": "player",
     "text": "The 50% shield limit was reported missing from skill texts.",
-    "source": "Official Discord, 2026-09-09"
+    "source": "Official Discord",
+    "date": "2026-09-09"
    },
    {
     "id": "defense-debuff",
     "kind": "player",
     "text": "Skills that lower a monster's defense seem to help only the player who used them.",
-    "source": "Official Discord, 2026-12-04"
+    "source": "Official Discord",
+    "date": "2026-12-04"
    }
   ]
  },
