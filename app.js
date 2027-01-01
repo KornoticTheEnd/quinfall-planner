@@ -68,7 +68,7 @@
   }
 
   /* ---------- short notes for tooltips ---------- */
-  const G = Object.assign({ known: {}, plain: {}, topics: [], steps: [], words: [], subclasses: {} }, RAW.guide), KIND = { official: 'Patch notes', player: 'Players', tooltip: 'Tooltip', analysis: 'Unclear' };
+  const G = Object.assign({ known: {}, plain: {}, topics: [], steps: [], words: [], planner: [], subclasses: {} }, RAW.guide), KIND = { official: 'Patch notes', player: 'Players', tooltip: 'Tooltip', analysis: 'Unclear' };
   const knownOf = (scope, id) => (G.known[scope] || {})[id] || [];
   const WORDS = G.words.map(([name, re, text]) => ({ name, re: new RegExp(re, 'i'), text }));
   const terms = text => { const l = WORDS.filter(w => w.re.test(text || '')); return l.length ? h('div', { class: 'terms' }, h('span', { class: 'kh' }, 'In plain words'), l.map(w => h('div', {}, h('b', {}, w.name + ': '), w.text + '.'))) : null; };
@@ -267,7 +267,7 @@
         win('Set Effects', r.sets.length ? r.sets.map(x => h('div', { class: 'sec' }, h('div', { class: 'setname' }, x.set.name + ' Set'), h('div', {}, 'Pieces: ', h('strong', {}, String(x.count)), ' / 4'), bonusRows(x.set, x.count), problems(knownOf('set', x.set.id)))) : h('p', { class: 'muted' }, 'Put the same talisman on 2, 3 or 4 pieces to activate a set.'))),
       h('div', { class: 'col' }, win(itemAt(ui.slot) ? slot.name : 'Item', pieceEditor(r)),
         D.consumables.length > 0 && win('Food', [h('div', { class: 'food' }, D.consumables.map(x => h('label', {}, h('input', { type: 'checkbox', checked: !!c.food[x.id], onchange: e => change(b => { if (e.target.checked) { for (const o of D.consumables) if (foodLine(o) === foodLine(x)) delete b.food[o.id]; b.food[x.id] = true; } else delete b.food[x.id]; }) }), icon(x), h('span', {}, h('span', { class: 'serif' }, x.name), h('br'), h('span', { class: 'small muted' }, x.text))))), h('p', { class: 'small muted' }, 'How food stacks is not confirmed. The planner adds its percentages to your attribute and set bonuses.')]),
-        win('Skills in this build', [chosen.length ? h('div', { class: 'chips' }, chosen.map(skillChip)) : h('p', { class: 'muted' }, 'Put points into skills to list them here.'), h('button', { onclick: () => go('skills') }, 'Open skills')])));
+        win('Skills in this build', [chosen.length ? h('div', { class: 'chips' }, chosen.map(skillChip)) : h('p', { class: 'muted' }, 'Put points into skills to list them here.'), h('button', { onclick: () => go('skills') }, 'Open skills')])), knownBugs());
   }
   function extraEditor(c) {
     const free = D.stats.filter(s => !(s.id in c.extra) && s.id !== 'grade');
@@ -413,12 +413,22 @@
 
   /* ---------- frame ---------- */
   const jump = (weapon, sel) => { Object.assign(ui.skill, { weapon, sel: sel || null, q: '', all: false }); go('skills'); };
+  /* Every known tooltip problem, by weapon. Used on the Start Here page and under the planner. */
+  function problemGrid() {
+    const issues = D.weapons.map(w => [w, D.skills.filter(s => s.weapon === w.id && knownOf('skill', s.id).length)]).filter(([, l]) => l.length);
+    return h('div', { class: 'pgrid' }, issues.map(([w, l]) => h('div', {}, h('h3', {}, w.name), l.map(s => h('div', { class: 'pitem' }, h('button', { class: 'bare link', onclick: () => jump(w.id, s.id) }, s.name), knownOf('skill', s.id).map(p => h('div', { class: 'small' }, h('span', { class: 'k ' + p.kind }, KIND[p.kind]), ' ', p.text)))))),
+          h('div', {}, h('h3', {}, 'Sets'), D.sets.filter(s => knownOf('set', s.id).length).map(s => h('div', { class: 'pitem' }, h('button', { class: 'bare link', onclick: () => { ui.sets.q = s.name; go('sets'); } }, s.name), knownOf('set', s.id).map(p => h('div', { class: 'small' }, h('span', { class: 'k ' + p.kind }, KIND[p.kind]), ' ', p.text))))),
+          h('div', {}, h('h3', {}, 'All skills'), (G.known.general || []).map(p => h('div', { class: 'pitem small' }, h('span', { class: 'k ' + p.kind }, KIND[p.kind]), ' ', p.text))));
+  }
+  const knownBugs = () => win('Known Bugs', [
+    h('h3', { class: 'gold' }, 'In this planner'), h('ul', { class: 'plain buglist' }, G.planner.map(t => h('li', {}, t))),
+    h('p', { class: 'small muted' }, 'Found something else? ', h('a', { href: 'https://github.com/KornoticTheEnd/quinfall-planner/issues', target: '_blank', rel: 'noopener noreferrer' }, 'Report it on GitHub'), '.'),
+    rule(), h('h3', { class: 'gold' }, 'In the game\'s own tooltips'), h('p', { class: 'small muted' }, 'Where a tooltip and a patch note differ, nobody has tested which one is right.'), problemGrid()], { cls: 'bugs' });
   function startView() {
     const topic = id => G.topics.find(t => t.id === id), crit = ((RAW.stats || {}).weaponBaseCritMultiplier || {}).values || {};
     const entry = id => { const t = topic(id); return t && h('div', { class: 'term' }, h('h3', {}, t.name), h('p', {}, t.text)); };
     const statRow = id => h('tr', {}, h('td', { class: 'serif nowrap' }, statDef(id).name), h('td', {}, G.plain[id], knownOf('stat', id).map(p => h('div', { class: 'small muted' }, h('span', { class: 'k ' + p.kind }, KIND[p.kind]), ' ', p.text))));
     const flat = SHEET.flat(2), listed = ['hp', 'mp', ...flat.filter(x => x !== 'armor-weight' && x !== 'grade')].filter(x => G.plain[x]);
-    const issues = D.weapons.map(w => [w, D.skills.filter(s => s.weapon === w.id && knownOf('skill', s.id).length)]).filter(([, l]) => l.length);
     return h('div', { class: 'start' },
       win('Start Here', [h('p', {}, 'This planner lets you try gear, skills and sets before you spend anything in the game. All numbers are for level 100 characters, so a new character will see smaller ones.'),
         h('ol', { class: 'steps' }, G.steps.map(t => h('li', {}, t))),
@@ -432,9 +442,7 @@
       win('Words used in skill texts', h('div', { class: 'tgrid' }, G.words.map(([n, , t]) => h('div', { class: 'term' }, h('h3', {}, n), h('p', {}, cap(t) + '.'))))),
       win('All known tooltip problems', [h('p', { class: 'muted' }, 'The same notes appear at the end of each tooltip. Where a tooltip and a patch note differ, nobody has tested which one is right.'),
         h('div', { class: 'legend small' }, [['official', 'from the developers'], ['player', 'reported by players, not confirmed'], ['tooltip', 'the text contradicts itself'], ['analysis', 'not clear from any source']].map(([k, t]) => h('span', {}, h('span', { class: 'k ' + k }, KIND[k]), ' ' + t))),
-        h('div', { class: 'pgrid' }, issues.map(([w, l]) => h('div', {}, h('h3', {}, w.name), l.map(s => h('div', { class: 'pitem' }, h('button', { class: 'bare link', onclick: () => jump(w.id, s.id) }, s.name), knownOf('skill', s.id).map(p => h('div', { class: 'small' }, h('span', { class: 'k ' + p.kind }, KIND[p.kind]), ' ', p.text)))))),
-          h('div', {}, h('h3', {}, 'Sets'), D.sets.filter(s => knownOf('set', s.id).length).map(s => h('div', { class: 'pitem' }, h('button', { class: 'bare link', onclick: () => { ui.sets.q = s.name; go('sets'); } }, s.name), knownOf('set', s.id).map(p => h('div', { class: 'small' }, h('span', { class: 'k ' + p.kind }, KIND[p.kind]), ' ', p.text))))),
-          h('div', {}, h('h3', {}, 'All skills'), (G.known.general || []).map(p => h('div', { class: 'pitem small' }, h('span', { class: 'k ' + p.kind }, KIND[p.kind]), ' ', p.text))))]));
+        problemGrid()]));
   }
   const TABS = { start: ['Start Here', startView], build: ['Build', buildView], skills: ['Skills', skillsView], sets: ['Sets', setsView], data: ['Data', dataView] };
   function go(t) { ui.tab = t; render(); scrollTo(0, 0); }

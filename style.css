@@ -152,3 +152,4 @@ dialog{background:linear-gradient(160deg,#1b130d,#0d0906);color:var(--text);bord
 .nowrap{white-space:nowrap}.pgrid>div{display:grid;gap:7px;align-content:start}.pgrid h3{color:var(--gold)}.link{color:var(--strong);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--bronze)}.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted)}
 @media(max-width:600px){.nowrap{white-space:normal}}
 footer{padding:0 16px 24px}
+.build>.bugs{grid-column:1/-1}.buglist{display:grid;gap:4px}

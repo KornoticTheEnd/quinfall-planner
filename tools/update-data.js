@@ -40,7 +40,7 @@ const known = { skill: {}, set: {}, stat: {}, general: [] };
 const note = (scope, id, kind, text, url, source) => (known[scope][id] = known[scope][id] || []).push({ kind, text, url, source });
 for (const p of beginner.problems) p.scope === 'general' ? known.general.push({ id: p.targetId, kind: p.kind, text: p.line, url: p.url, source: [p.source, p.date].filter(Boolean).join(', ') }) : note(p.scope, p.skillId || p.targetId, p.kind, p.line, p.url, [p.source, p.date].filter(Boolean).join(', '));
 for (const [scope, list] of [['skill', short.skills], ['set', short.sets], ['stat', short.statProblems]]) for (const [id, l] of Object.entries(list)) for (const [kind, text] of l) note(scope, id, kind, text);
-data.guide = { known, plain: Object.assign({}, Object.fromEntries(beginner.terms.map(t => [t.id, t.text])), short.plain), topics: beginner.terms, steps: [...beginner.firstSteps.slice(0, 2), ...short.steps, ...beginner.firstSteps.slice(2)], words: short.terms, subclasses: short.subclasses };
+data.guide = { known, plain: Object.assign({}, Object.fromEntries(beginner.terms.map(t => [t.id, t.text])), short.plain), topics: beginner.terms, steps: [...beginner.firstSteps.slice(0, 2), ...short.steps, ...beginner.firstSteps.slice(2)], words: short.terms, planner: short.planner, subclasses: short.subclasses };
 const rules = research('stats');
 if (rules) data.stats.formulas = [...(data.stats.formulas || []), ...(rules.formulas || []).filter(f => !/^OBSOLETE/.test(f.text))];
 for (const f of data.stats.formulas) if (f.id === 'crit') f.note = '34% shown on a real character: 25% from gear, stones and sets, 2% from a character bonus, and the remaining 7% is taken as the base.';

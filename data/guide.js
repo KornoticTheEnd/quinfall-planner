@@ -564,6 +564,17 @@ window.QUINFALL_DATA.guide = {
    "most likely a player who is knocked down"
   ]
  ],
+ "planner": [
+  "HP and MP Regeneration show too low. The part that comes from your maximum HP and MP was never published.",
+  "The HP, MP and critical chance you have without gear are estimates from one level 100 character, so yours can differ slightly.",
+  "Everything is worked out for level 100. Lower levels are not supported yet.",
+  "Enhancement stops at +10. Levels +11 to +15 exist in the game, but their values are not known.",
+  "Evasion Power Stones add nothing, because their value is not known. Stones marked \"calculated\" are worked out from another tier.",
+  "Rank 25 skill numbers are calculated from the gain per point, not read in the game.",
+  "Skill damage leaves out the enemy's defense, critical hits and Skill Stones, so it is not the number you will see in a fight.",
+  "Buffs from skills and passives are not added to your stats. Use Manual bonuses for those.",
+  "How several foods add up is not confirmed."
+ ],
  "subclasses": {
   "Iron-Warden": "Tank. Keeps monsters on you and gains defense as your health drops.",
   "Vanguard": "Front-line fighter. Every 5 hits prepares a block that stuns the attacker.",
